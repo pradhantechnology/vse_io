@@ -1,0 +1,188 @@
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTIBILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+
+bl_info = {
+    "name": "VSE IO",
+    "author": "Félix David",
+    "description": "",
+    "blender": (2, 92, 0),
+    "version": (0, 0, 1),
+    "location": "",
+    "warning": "",
+    "category": "Generic",
+}
+from typing import List, Union
+
+import opentimelineio as otio
+from opentimelineio.schema import Clip, Stack, Track
+
+import bpy
+from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
+from bpy.props import FloatVectorProperty
+from mathutils import Vector
+
+# ImportHelper is a helper class, defines filename and
+# invoke() function which calls the file selector.
+from bpy_extras.io_utils import ImportHelper
+from bpy.props import StringProperty, BoolProperty, EnumProperty
+from bpy.types import Operator
+
+
+class SEQUENCER_OT_import_editing(Operator, ImportHelper):
+    """Import editing from file using OpenTimelineIO"""
+
+    bl_idname = "sequencer.import_editing"  # important since its how bpy.ops.import_test.some_data is constructed
+    bl_label = "Import Editing"
+
+    # ImportHelper mixin class uses this
+    filename_ext = ".txt"
+
+    filter_glob: StringProperty(
+        default="*.otio",
+        # default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters())}",
+        options={"HIDDEN"},
+        maxlen=255,  # Max internal buffer length, longer would be clamped.
+    )
+
+    # List of operator properties, the attributes will be assigned
+    # to the class instance from the operator settings before calling.
+    use_setting: BoolProperty(
+        name="Example Boolean",
+        description="Example Tooltip",
+        default=True,
+    )
+
+    type: EnumProperty(
+        name="Example Enum",
+        description="Choose between two items",
+        items=(
+            ("OPT_A", "First Option", "Description one"),
+            ("OPT_B", "Second Option", "Description two"),
+        ),
+        default="OPT_A",
+    )
+
+    def execute(self, context):
+        sequence_editor = context.scene.sequence_editor
+
+        # Read timeline file
+        timeline = otio.adapters.read_from_file(self.filepath)
+
+        current_meta = sequence_editor.sequences
+
+        # Build tracks
+        for i, track in enumerate(timeline.tracks, 1):
+            self.build_composable(
+                sequence_editor.sequences, track, channel_index=i
+            )
+
+        return {"FINISHED"}
+
+    def build_composable(
+        self, sequences_stack, composable: Union[Stack, Track], channel_index=1
+    ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
+        """Build composable (Stack, Track)
+
+        TODO Make meta
+
+        :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
+        :param composable: Composable to build
+        :param channel_index: Channel to build composable, defaults to 1
+        :return: Created sequences
+        """
+        created_sequences = []
+
+        for child in composable.each_child(shallow_search=True):
+            if type(child) is Stack: # Build Stack
+                sequences = self.build_composable(
+                    sequences_stack, child, channel_index=channel_index
+                )
+            elif type(child) is Track: # Build Track
+                sequences = self.build_composable(
+                    sequences_stack, child, channel_index=channel_index
+                )
+            elif type(child) is Clip: # Build Clip
+                sequences = [
+                    self.build_clip(
+                        sequences_stack,
+                        child,
+                        channel_index=channel_index,
+                        frame_start=created_sequences[-1].frame_final_duration
+                        if created_sequences
+                        else 1,
+                    )
+                ]
+            
+            # Keep new sequences
+            created_sequences.extend(sequences)
+
+        return created_sequences
+
+    def build_clip(
+        self,
+        sequences_stack: bpy.types.SequencesMeta,
+        clip: Clip,
+        channel_index=1,
+        frame_start=1,
+    ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
+        """Create clip into a sequence
+
+        TODO Is it a sound, a video?
+        TODO Custom attributes/metadata
+
+        :param sequences_stack:
+        :param clip: Clip to create into VSE
+        :param channel_index: Channel to create the clip's sequence to, defaults to 1
+        :param frame_start: First frame of clip's sequence, defaults to 1
+        :return: Created sequence
+        """
+        sequence = sequences_stack.new_movie(
+            name=clip.name,
+            filepath=clip.media_reference.target_url,
+            channel=channel_index,
+            frame_start=frame_start,
+        )
+
+        return sequence
+
+
+# Only needed if you want to add into a dynamic menu
+def menu_func_import(self, context):
+    self.layout.operator(
+        SEQUENCER_OT_import_editing.bl_idname, text=SEQUENCER_OT_import_editing.bl_label
+    )
+
+
+# This allows you to right click on a button and link to documentation
+def add_object_manual_map():
+    url_manual_prefix = "https://docs.blender.org/manual/en/latest/"
+    url_manual_mapping = (
+        ("bpy.ops.mesh.add_object", "scene_layout/object/types.html"),
+    )
+    return url_manual_prefix, url_manual_mapping
+
+
+def register():
+    bpy.utils.register_class(SEQUENCER_OT_import_editing)
+    bpy.types.TOPBAR_MT_file_import.append(menu_func_import)
+    bpy.utils.register_manual_map(add_object_manual_map)
+
+
+def unregister():
+    bpy.utils.unregister_class(SEQUENCER_OT_import_editing)
+    bpy.types.TOPBAR_MT_file_import.remove(menu_func_import)
+    bpy.utils.unregister_manual_map(add_object_manual_map)
+
+
+if __name__ == "__main__":
+    register()
