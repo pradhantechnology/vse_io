@@ -93,13 +93,13 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
         """Build composable (Stack, Track)
 
-        TODO Make meta
-
         :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
         :param composable: Composable to build
         :param channel_index: Channel to build composable, defaults to 1
         :return: Created sequences
         """
+        context = bpy.context
+        sequence_editor = context.scene.sequence_editor
         created_sequences = []
 
         for child in composable.each_child(shallow_search=True):
@@ -107,6 +107,18 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     sequences_stack, child, channel_index=channel_index
                 )
+
+                # Make meta
+                bpy.ops.sequencer.select_all(action="DESELECT")
+                for seq in sequences:
+                    seq.select = True
+
+                if context.selected_sequences:
+                    bpy.ops.sequencer.meta_make()
+
+                    # Update sequences to return
+                    sequences = [sequence_editor.active_strip]
+
             elif type(child) is Track: # Build Track
                 sequences = self.build_composable(
                     sequences_stack, child, channel_index=channel_index
@@ -137,6 +149,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
         """Create clip into a sequence
 
+        TODO frame_start
         TODO Is it a sound, a video?
         TODO Custom attributes/metadata
 
