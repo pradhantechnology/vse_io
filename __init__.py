@@ -95,7 +95,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     def build_composable(
         self, sequences_stack, composable: Union[Stack, Track], channel_index=1, frame_start=1,
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
-        """Build composable (Stack, Track)
+        """Build composable (Stack, Track).
 
         By default, load media one after the other, taking their whole duration.
 
@@ -113,7 +113,11 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         for child in composable.each_child(shallow_search=True):
             if type(child) is Stack: # Build Stack
-                frame_start = created_sequences[-1].frame_final_end if created_sequences else frame_start
+                # Set frame start
+                range_in_parent = child.range_in_parent()
+                frame_start = created_sequences[-1].frame_final_end if created_sequences else range_in_parent.start_time.to_frames()
+                
+                # Build into VSE
                 sequences = self.build_composable(
                     sequences_stack, child, channel_index=channel_index, frame_start=frame_start
                 )
@@ -126,8 +130,19 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 if context.selected_sequences:
                     bpy.ops.sequencer.meta_make()
 
+                    # Apply stack attributes to meta
+                    # -----------
+                    meta = sequence_editor.active_strip
+                    
+                    # Time
+                    meta.frame_start = range_in_parent.start_time.to_frames()
+                    meta.frame_final_duration = range_in_parent.duration.to_frames() 
+
+                    self.set_data(child, meta)
+                    # ------------
+
                     # Update sequences to return
-                    sequences = [sequence_editor.active_strip]
+                    sequences = [meta]
 
             elif type(child) is Track: # Build Track
                 sequences = self.build_composable(
@@ -156,10 +171,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         channel_index=1,
         frame_start=1,
     ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
-        """Create clip into a sequence
+        """Create clip into a sequence.
 
         TODO Is it a sound, a video?
-        TODO Custom attributes/metadata
 
         :param sequences_stack:
         :param clip: Clip to create into VSE
@@ -174,7 +188,26 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             frame_start=frame_start,
         )
 
+        # Apply clip attributes to sequence
+        self.set_data(clip, sequence)
+
         return sequence
+    
+    @staticmethod
+    def set_data(element: Union[Stack, Clip], sequence: Union[MetaSequence, MovieSequence, SoundSequence]):
+        """Set data from element to sequence.
+
+        :param element: OpenTimelineIO Element
+        :param sequence: Blender sequence
+        """
+        # Data
+        name = element.name
+        if name:
+            sequence.name = name
+
+        # Metadata
+        for key, value in element.metadata.items():
+            sequence[key] = value
 
 
 # Only needed if you want to add into a dynamic menu
