@@ -73,10 +73,14 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     )
 
     def execute(self, context):
-        sequence_editor = context.scene.sequence_editor
+        scene = context.scene
+        sequence_editor = scene.sequence_editor
 
         # Read timeline file
         timeline = otio.adapters.read_from_file(self.filepath)
+
+        # Set scene frame end
+        scene.frame_end = timeline.duration().to_frames()
 
         current_meta = sequence_editor.sequences
 
@@ -94,6 +98,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         """Build composable (Stack, Track)
 
         By default, load media one after the other, taking their whole duration.
+
+        TODO Set source range
 
         :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
         :param composable: Composable to build
