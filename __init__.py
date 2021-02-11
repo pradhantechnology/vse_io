@@ -24,7 +24,7 @@ bl_info = {
 from typing import List, Union
 
 import opentimelineio as otio
-from opentimelineio.schema import Clip, Stack, Track
+from opentimelineio.schema import Clip, Gap, Stack, Track
 
 import bpy
 from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
@@ -107,8 +107,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         By default, load media one after the other, taking their whole duration.
 
-        TODO Set source range
-
         :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
         :param composable: Composable to build
         :param channel_index: Channel to build composable, defaults to 1
@@ -119,11 +117,15 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         sequence_editor = context.scene.sequence_editor
         created_sequences = []
 
-        # Set frame start for all nested elements
+        # Set frame offset for all nested elements
         composable_range_in_parent = composable.range_in_parent()
-        frame_start += composable_range_in_parent.start_time.to_frames()
+        frame_offset = frame_start + composable_range_in_parent.start_time.to_frames()
 
         for child in composable.each_child(shallow_search=True):
+            # Set frame start
+            child_range_in_parent = child.range_in_parent()
+            frame_start = frame_offset + child_range_in_parent.start_time.to_frames()
+
             if type(child) is Stack:  # Build Stack
 
                 # Build into VSE
@@ -142,6 +144,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 if context.selected_sequences:
                     bpy.ops.sequencer.meta_make()
                     meta = sequence_editor.active_strip
+
+                    # Set time
+                    meta.frame_final_start = frame_start
 
                     # Apply stack attributes to meta
                     self.set_data(child, meta)
@@ -165,6 +170,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                         frame_start=frame_start,
                     )
                 ]
+            else:
+                sequences = []
 
             # Keep new sequences
             created_sequences.extend(sequences)
