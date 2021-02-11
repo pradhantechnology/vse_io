@@ -79,7 +79,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         # Read timeline file
         timeline = otio.adapters.read_from_file(self.filepath)
 
-        # Set scene frame end
+        # Set scene frame start and end
+        scene.frame_start = timeline.global_start_time or scene.frame_start
         scene.frame_end = timeline.duration().to_frames()
 
         current_meta = sequence_editor.sequences
@@ -87,13 +88,20 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         # Build tracks
         for i, track in enumerate(timeline.tracks, 1):
             self.build_composable(
-                sequence_editor.sequences, track, channel_index=i
+                sequence_editor.sequences,
+                track,
+                frame_start=scene.frame_start,
+                channel_index=i,
             )
 
         return {"FINISHED"}
 
     def build_composable(
-        self, sequences_stack, composable: Union[Stack, Track], channel_index=1, frame_start=1,
+        self,
+        sequences_stack,
+        composable: Union[Stack, Track],
+        channel_index=1,
+        frame_start=1,
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
         """Build composable (Stack, Track).
 
@@ -111,15 +119,19 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         sequence_editor = context.scene.sequence_editor
         created_sequences = []
 
+        # Set frame start for all nested elements
+        composable_range_in_parent = composable.range_in_parent()
+        frame_start += composable_range_in_parent.start_time.to_frames()
+
         for child in composable.each_child(shallow_search=True):
-            if type(child) is Stack: # Build Stack
-                # Set frame start
-                range_in_parent = child.range_in_parent()
-                frame_start = created_sequences[-1].frame_final_end if created_sequences else range_in_parent.start_time.to_frames()
-                
+            if type(child) is Stack:  # Build Stack
+
                 # Build into VSE
                 sequences = self.build_composable(
-                    sequences_stack, child, channel_index=channel_index, frame_start=frame_start
+                    sequences_stack,
+                    child,
+                    channel_index=channel_index,
+                    frame_start=frame_start,
                 )
 
                 # Make meta
@@ -129,27 +141,22 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
                 if context.selected_sequences:
                     bpy.ops.sequencer.meta_make()
+                    meta = sequence_editor.active_strip
 
                     # Apply stack attributes to meta
-                    # -----------
-                    meta = sequence_editor.active_strip
-                    
-                    # Time
-                    meta.frame_start = range_in_parent.start_time.to_frames()
-                    meta.frame_final_duration = range_in_parent.duration.to_frames() 
-
                     self.set_data(child, meta)
-                    # ------------
 
                     # Update sequences to return
                     sequences = [meta]
 
-            elif type(child) is Track: # Build Track
+            elif type(child) is Track:  # Build Track
                 sequences = self.build_composable(
-                    sequences_stack, child, channel_index=channel_index, frame_start=frame_start
+                    sequences_stack,
+                    child,
+                    channel_index=channel_index,
+                    frame_start=frame_start,
                 )
-            elif type(child) is Clip: # Build Clip
-                frame_start = created_sequences[-1].frame_final_end if created_sequences else frame_start
+            elif type(child) is Clip:  # Build Clip
                 sequences = [
                     self.build_clip(
                         sequences_stack,
@@ -158,7 +165,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                         frame_start=frame_start,
                     )
                 ]
-            
+
             # Keep new sequences
             created_sequences.extend(sequences)
 
@@ -192,14 +199,21 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         self.set_data(clip, sequence)
 
         return sequence
-    
+
     @staticmethod
-    def set_data(element: Union[Stack, Clip], sequence: Union[MetaSequence, MovieSequence, SoundSequence]):
+    def set_data(
+        element: Union[Stack, Clip],
+        sequence: Union[MetaSequence, MovieSequence, SoundSequence],
+    ):
         """Set data from element to sequence.
 
         :param element: OpenTimelineIO Element
         :param sequence: Blender sequence
         """
+        # Duration
+        element_range_in_parent = element.range_in_parent()
+        sequence.frame_final_duration = element_range_in_parent.duration.to_frames()
+
         # Data
         name = element.name
         if name:
