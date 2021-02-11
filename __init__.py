@@ -89,13 +89,16 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         return {"FINISHED"}
 
     def build_composable(
-        self, sequences_stack, composable: Union[Stack, Track], channel_index=1
+        self, sequences_stack, composable: Union[Stack, Track], channel_index=1, frame_start=1,
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
         """Build composable (Stack, Track)
+
+        By default, load media one after the other, taking their whole duration.
 
         :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
         :param composable: Composable to build
         :param channel_index: Channel to build composable, defaults to 1
+        :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequences
         """
         context = bpy.context
@@ -104,8 +107,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         for child in composable.each_child(shallow_search=True):
             if type(child) is Stack: # Build Stack
+                frame_start = created_sequences[-1].frame_final_end if created_sequences else frame_start
                 sequences = self.build_composable(
-                    sequences_stack, child, channel_index=channel_index
+                    sequences_stack, child, channel_index=channel_index, frame_start=frame_start
                 )
 
                 # Make meta
@@ -121,17 +125,16 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
             elif type(child) is Track: # Build Track
                 sequences = self.build_composable(
-                    sequences_stack, child, channel_index=channel_index
+                    sequences_stack, child, channel_index=channel_index, frame_start=frame_start
                 )
             elif type(child) is Clip: # Build Clip
+                frame_start = created_sequences[-1].frame_final_end if created_sequences else frame_start
                 sequences = [
                     self.build_clip(
                         sequences_stack,
                         child,
                         channel_index=channel_index,
-                        frame_start=created_sequences[-1].frame_final_duration
-                        if created_sequences
-                        else 1,
+                        frame_start=frame_start,
                     )
                 ]
             
@@ -149,7 +152,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
         """Create clip into a sequence
 
-        TODO frame_start
         TODO Is it a sound, a video?
         TODO Custom attributes/metadata
 
