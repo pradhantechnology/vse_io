@@ -90,6 +90,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             self.build_composable(
                 sequence_editor.sequences,
                 track,
+                track.kind,
                 frame_start=scene.frame_start,
                 channel_index=i,
             )
@@ -98,17 +99,19 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
     def build_composable(
         self,
-        sequences_stack,
+        sequences_stack: List[Union[MetaSequence, MovieSequence, SoundSequence]],
         composable: Union[Stack, Track],
+        kind: str,
         channel_index=1,
         frame_start=1,
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
         """Build composable (Stack, Track).
 
-        By default, load media one after the other, taking their whole duration.
+        Creates the sequences based on composable.range_in_parent().
 
         :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
         :param composable: Composable to build
+        :param kind: Way to load the media: Video or Audio
         :param channel_index: Channel to build composable, defaults to 1
         :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequences
@@ -132,6 +135,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     sequences_stack,
                     child,
+                    composable.kind,
                     channel_index=channel_index,
                     frame_start=frame_start,
                 )
@@ -160,6 +164,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     sequences_stack,
                     child,
+                    child.kind,
                     channel_index=channel_index,
                     frame_start=frame_start,
                 )
@@ -168,6 +173,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     self.build_clip(
                         sequences_stack,
                         child,
+                        composable.kind,
                         channel_index=channel_index,
                         frame_start=frame_start,
                     )
@@ -184,6 +190,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         self,
         sequences_stack: bpy.types.SequencesMeta,
         clip: Clip,
+        kind,
         channel_index=1,
         frame_start=1,
     ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
@@ -193,16 +200,25 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         :param sequences_stack:
         :param clip: Clip to create into VSE
+        :param kind: Way to load the media: Video or Audio
         :param channel_index: Channel to create the clip's sequence to, defaults to 1
         :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequence
         """
-        sequence = sequences_stack.new_movie(
-            name=clip.name,
-            filepath=clip.media_reference.target_url,
-            channel=channel_index,
-            frame_start=frame_start,
-        )
+        if kind == "Video":
+            sequence = sequences_stack.new_movie(
+                name=clip.name,
+                filepath=clip.media_reference.target_url,
+                channel=channel_index,
+                frame_start=frame_start,
+            )
+        elif kind == "Audio":
+            sequence = sequences_stack.new_sound(
+                name=clip.name,
+                filepath=clip.media_reference.target_url,
+                channel=channel_index,
+                frame_start=frame_start,
+            )
 
         # Apply clip attributes to sequence
         self.set_data(clip, sequence)
