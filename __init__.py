@@ -95,18 +95,31 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         # Build timeline
         timeline = Timeline(scene.name)
 
+        self.build_stack_from_meta(sequence_editor.sequences, timeline.tracks)
+
+        print(timeline.to_json_string)
+
+        return {"FINISHED"}
+
+    def build_stack_from_meta(self, sequences, main_stack) -> Stack:
+        sequence_editor = bpy.context.scene.sequence_editor
+
         channel_index = -1
-        for seq in sequence_editor.sequences_all:
+        for seq in sequences:
             # Create new track if changed to track above
             if seq.channel > channel_index:
                 channel_index = seq.channel
                 track = Track(f"Track {channel_index}")
 
-                timeline.tracks.append(track)
+                main_stack.append(track)
 
             # Create clip
             # -----------
-            if seq.type == "MOVIE":
+            if seq.type == "META":
+                clip = Stack(seq.name)
+                self.build_stack_from_meta(seq.sequences, clip)
+
+            elif seq.type == "MOVIE":
                 clip = Clip(seq.name)
                 clip.media_reference = ExternalReference(seq.filepath)
 
@@ -135,17 +148,13 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                         target_url_base=image_seq_dir.as_posix(),
                     )
                     # TODO determine zero padding number
-            # TODO meta
             else:
                 continue
 
             # Add clip to track
-            print(seq, clip)
             track.append(clip)
 
-        print(timeline.to_json_string)
-
-        return {"FINISHED"}
+        return main_stack
 
 
 # Only needed if you want to add into a dynamic menu
