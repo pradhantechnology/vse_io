@@ -1,6 +1,7 @@
 """Utils functions for VSE IO.
 """
 
+
 def get_audio_extensions() -> frozenset:
     """Get all file extensions that should be considered as audio.
 
@@ -52,7 +53,7 @@ def get_video_extensions() -> frozenset:
 
 def get_image_extensions() -> frozenset:
     """Get all file extensions that should be considered as image.
-    
+
     Extracted from Blender source code at https://developer.blender.org/diffusion/B/browse/master/source/blender/imbuf/intern/util.c%2495
     """
     return frozenset(

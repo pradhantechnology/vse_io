@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import List, Union
 
 import opentimelineio as otio
-from opentimelineio.schema import Clip, Gap, Stack, Track
+from opentimelineio.schema import Clip, ImageSequenceReference, Gap, Stack, Track
 
 import bpy
 from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
@@ -40,9 +40,11 @@ from bpy.types import Operator
 
 from .utils import get_audio_extensions, get_image_extensions, get_video_extensions
 
-extensions = {"audio": get_audio_extensions(),
-"image": get_image_extensions(),
-"video": get_video_extensions()}
+extensions = {
+    "audio": get_audio_extensions(),
+    "image": get_image_extensions(),
+    "video": get_video_extensions(),
+}
 
 
 class SEQUENCER_OT_import_editing(Operator, ImportHelper):
@@ -203,7 +205,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
         """Create clip into a sequence.
 
-        Allows to force sound loading from movie file: 
+        Allows to force sound loading from movie file:
         ``if track.kind == Audio`` all movie files will be loaded as sound sequences.
 
         TODO image sequences
@@ -225,17 +227,17 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 channel=channel_index,
                 frame_start=frame_start,
             )
-        
+
         # Fallback on guessing if image or movie
         else:
-            if media_path.suffix in extensions["image"]: # Image
+            if media_path.suffix in extensions["image"]:  # Image
                 sequence = sequences_stack.new_image(
                     name=clip.name,
                     filepath=clip.media_reference.target_url,
                     channel=channel_index,
                     frame_start=frame_start,
                 )
-            elif media_path.suffix in extensions["video"]: # Movie
+            elif media_path.suffix in extensions["video"]:  # Movie
                 sequence = sequences_stack.new_movie(
                     name=clip.name,
                     filepath=clip.media_reference.target_url,
