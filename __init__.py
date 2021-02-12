@@ -25,7 +25,14 @@ from pathlib import Path
 from typing import List, Union
 
 import opentimelineio as otio
-from opentimelineio.schema import Clip, ImageSequenceReference, Gap, Stack, Track
+from opentimelineio.schema import (
+    Clip,
+    ExternalReference,
+    ImageSequenceReference,
+    Gap,
+    Stack,
+    Track,
+)
 
 import bpy
 from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
@@ -199,7 +206,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         self,
         sequences_stack: bpy.types.SequencesMeta,
         clip: Clip,
-        kind,
+        kind: str,
         channel_index=1,
         frame_start=1,
     ) -> Union[MetaSequence, MovieSequence, SoundSequence]:
@@ -208,7 +215,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         Allows to force sound loading from movie file:
         ``if track.kind == Audio`` all movie files will be loaded as sound sequences.
 
-        TODO image sequences
+        For image sequences, place holder are used by default when frames are missing.
 
         :param sequences_stack:
         :param clip: Clip to create into VSE
@@ -217,33 +224,65 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequence
         """
-        media_path = Path(clip.media_reference.target_url)
+        sequence_editor = bpy.context.scene.sequence_editor
+        media_reference = clip.media_reference
 
-        # Is it defined to be a sound or actually a sound file
-        if kind == "Audio" or media_path.suffix in extensions["audio"]:
-            sequence = sequences_stack.new_sound(
-                name=clip.name,
-                filepath=clip.media_reference.target_url,
-                channel=channel_index,
+        # Image sequence
+        if type(media_reference) is ImageSequenceReference:
+            sequence_directory = Path(media_reference.target_url_base)
+
+            # Get image files
+            image_files = sorted(
+                sequence_directory.glob(
+                    f"{media_reference.name_prefix}*{media_reference.name_suffix}"
+                )
+            )
+            image_files = [
+                {"name": image.name, "name": image.name} for image in image_files
+            ]
+
+            # Create images sequence
+            bpy.ops.sequencer.image_strip_add(
+                directory=sequence_directory.as_posix(),
+                files=image_files,
                 frame_start=frame_start,
+                channel=channel_index,
+                fit_method="FIT",
+                use_placeholders=True,
             )
 
-        # Fallback on guessing if image or movie
+            # Get the created sequence
+            sequence = sequence_editor.active_strip
+
+        # Any other media reference
         else:
-            if media_path.suffix in extensions["image"]:  # Image
-                sequence = sequences_stack.new_image(
+            media_path = Path(media_reference.target_url)
+
+            # Is it defined to be a sound or actually a sound file
+            if kind == "Audio" or media_path.suffix in extensions["audio"]:
+                sequence = sequences_stack.new_sound(
                     name=clip.name,
                     filepath=clip.media_reference.target_url,
                     channel=channel_index,
                     frame_start=frame_start,
                 )
-            elif media_path.suffix in extensions["video"]:  # Movie
-                sequence = sequences_stack.new_movie(
-                    name=clip.name,
-                    filepath=clip.media_reference.target_url,
-                    channel=channel_index,
-                    frame_start=frame_start,
-                )
+
+            # Fallback on guessing if image or movie
+            else:
+                if media_path.suffix in extensions["image"]:  # Image
+                    sequence = sequences_stack.new_image(
+                        name=clip.name,
+                        filepath=clip.media_reference.target_url,
+                        channel=channel_index,
+                        frame_start=frame_start,
+                    )
+                elif media_path.suffix in extensions["video"]:  # Movie
+                    sequence = sequences_stack.new_movie(
+                        name=clip.name,
+                        filepath=clip.media_reference.target_url,
+                        channel=channel_index,
+                        frame_start=frame_start,
+                    )
 
         # Apply clip attributes to sequence
         self.set_data(clip, sequence)
