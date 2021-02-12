@@ -95,9 +95,15 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         # Build timeline
         timeline = Timeline(scene.name)
 
-        channel_index = 0
-        track = Track("First Track")
+        channel_index = -1
         for seq in sequence_editor.sequences_all:
+            # Create new track if changed to track above
+            if seq.channel > channel_index:
+                channel_index = seq.channel
+                track = Track(f"Track {channel_index}")
+
+                timeline.tracks.append(track)
+
             # Create clip
             # -----------
             if seq.type == "MOVIE":
@@ -136,8 +142,6 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             # Add clip to track
             print(seq, clip)
             track.append(clip)
-
-        timeline.tracks.append(track)
 
         print(timeline.to_json_string)
 
