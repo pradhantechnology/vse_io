@@ -41,7 +41,7 @@ from mathutils import Vector
 
 # ImportHelper is a helper class, defines filename and
 # invoke() function which calls the file selector.
-from bpy_extras.io_utils import ImportHelper
+from bpy_extras.io_utils import ExportHelper, ImportHelper
 from bpy.props import StringProperty, BoolProperty, EnumProperty
 from bpy.types import Operator
 
@@ -53,39 +53,67 @@ extensions = {
     "video": get_video_extensions(),
 }
 
+# ============== Export ================
+class SEQUENCER_OT_export_editing(Operator, ExportHelper):
+    """Export VSE editing to file using OpenTimelineIO"""
 
-class SEQUENCER_OT_import_editing(Operator, ImportHelper):
-    """Import editing from file using OpenTimelineIO"""
+    bl_idname = "sequencer.export_editing"
+    bl_label = "Export Editing"
 
-    bl_idname = "sequencer.import_editing"  # important since its how bpy.ops.import_test.some_data is constructed
-    bl_label = "Import Editing"
-
-    # ImportHelper mixin class uses this
-    filename_ext = ".txt"
+    # ExportHelper mixin class uses this
+    filename_ext = ".otio"
 
     filter_glob: StringProperty(
-        default="*.otio",
-        # default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters())}",
+        default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters())}",
         options={"HIDDEN"},
         maxlen=255,  # Max internal buffer length, longer would be clamped.
     )
 
     # List of operator properties, the attributes will be assigned
     # to the class instance from the operator settings before calling.
-    use_setting: BoolProperty(
-        name="Example Boolean",
-        description="Example Tooltip",
-        default=True,
+    # use_setting: BoolProperty(
+    #     name="Example Boolean",
+    #     description="Example Tooltip",
+    #     default=True,
+    # )
+
+    # file_type: EnumProperty(
+    #     name="Example Enum",
+    #     description="Choose between two items",
+    #     items=(
+    #         ('OPT_A', "First Option", "Description one"),
+    #         ('OPT_B', "Second Option", "Description two"),
+    #     ),
+    #     default='OPT_A',
+    # )
+
+    def execute(self, context):
+
+        return {"FINISHED"}
+
+
+# Only needed if you want to add into a dynamic menu
+def menu_func_export(self, context):
+    self.layout.operator(
+        SEQUENCER_OT_export_editing.bl_idname,
+        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters())})",
     )
 
-    type: EnumProperty(
-        name="Example Enum",
-        description="Choose between two items",
-        items=(
-            ("OPT_A", "First Option", "Description one"),
-            ("OPT_B", "Second Option", "Description two"),
-        ),
-        default="OPT_A",
+
+# ============== Import ================
+class SEQUENCER_OT_import_editing(Operator, ImportHelper):
+    """Import editing from file using OpenTimelineIO"""
+
+    bl_idname = "sequencer.import_editing"
+    bl_label = "Import Editing"
+
+    # ImportHelper mixin class uses this
+    filename_ext = ".otio"
+
+    filter_glob: StringProperty(
+        default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters())}",
+        options={"HIDDEN"},
+        maxlen=255,  # Max internal buffer length, longer would be clamped.
     )
 
     def execute(self, context):
@@ -216,6 +244,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         ``if track.kind == Audio`` all movie files will be loaded as sound sequences.
 
         For image sequences, place holder are used by default when frames are missing.
+        TODO Offsets available/source range
 
         :param sequences_stack:
         :param clip: Clip to create into VSE
@@ -242,6 +271,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             ]
 
             # Create images sequence
+            # TODO raises an error when run from the Import menu
             bpy.ops.sequencer.image_strip_add(
                 directory=sequence_directory.as_posix(),
                 files=image_files,
@@ -319,29 +349,40 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 # Only needed if you want to add into a dynamic menu
 def menu_func_import(self, context):
     self.layout.operator(
-        SEQUENCER_OT_import_editing.bl_idname, text=SEQUENCER_OT_import_editing.bl_label
+        SEQUENCER_OT_import_editing.bl_idname,
+        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters())})",
     )
 
 
 # This allows you to right click on a button and link to documentation
-def add_object_manual_map():
-    url_manual_prefix = "https://docs.blender.org/manual/en/latest/"
-    url_manual_mapping = (
-        ("bpy.ops.mesh.add_object", "scene_layout/object/types.html"),
-    )
-    return url_manual_prefix, url_manual_mapping
+# def add_object_manual_map():
+#     url_manual_prefix = "https://docs.blender.org/manual/en/latest/"
+#     url_manual_mapping = (
+#         ("bpy.ops.mesh.add_object", "scene_layout/object/types.html"),
+#     )
+#     return url_manual_prefix, url_manual_mapping
 
 
 def register():
+    # Export
+    bpy.utils.register_class(SEQUENCER_OT_export_editing)
+    bpy.types.TOPBAR_MT_file_export.append(menu_func_export)
+
+    # Import
     bpy.utils.register_class(SEQUENCER_OT_import_editing)
     bpy.types.TOPBAR_MT_file_import.append(menu_func_import)
-    bpy.utils.register_manual_map(add_object_manual_map)
+    # bpy.utils.register_manual_map(add_object_manual_map)
 
 
 def unregister():
+    # Export
+    bpy.utils.unregister_class(SEQUENCER_OT_export_editing)
+    bpy.types.TOPBAR_MT_file_export.remove(menu_func_export)
+
+    # Import
     bpy.utils.unregister_class(SEQUENCER_OT_import_editing)
     bpy.types.TOPBAR_MT_file_import.remove(menu_func_import)
-    bpy.utils.unregister_manual_map(add_object_manual_map)
+    # bpy.utils.unregister_manual_map(add_object_manual_map)
 
 
 if __name__ == "__main__":
