@@ -142,6 +142,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     seq.select = True
 
                 if context.selected_sequences:
+                    # To keep the meta on the correct channel
+                    sequence_editor.active_strip = sequences[0]
                     bpy.ops.sequencer.meta_make()
                     meta = sequence_editor.active_strip
 
@@ -219,7 +221,10 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         """
         # Duration
         element_range_in_parent = element.range_in_parent()
-        sequence.frame_final_duration = element_range_in_parent.duration.to_frames()
+        duration = element_range_in_parent.duration.to_frames()
+        # Test for optimize, not modify VSE when not needed
+        if sequence.frame_final_duration != duration:
+            sequence.frame_final_duration = duration
 
         # Data
         name = element.name
