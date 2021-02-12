@@ -31,6 +31,7 @@ from opentimelineio.schema import (
     ImageSequenceReference,
     Gap,
     Stack,
+    Timeline,
     Track,
 )
 
@@ -88,6 +89,57 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
     # )
 
     def execute(self, context):
+        scene = context.scene
+        sequence_editor = context.scene.sequence_editor
+
+        # Build timeline
+        timeline = Timeline(scene.name)
+
+        channel_index = 0
+        track = Track("First Track")
+        for seq in sequence_editor.sequences_all:
+            # Create clip
+            # -----------
+            if seq.type == "MOVIE":
+                clip = Clip(seq.name)
+                clip.media_reference = ExternalReference(seq.filepath)
+
+            elif seq.type == "SOUND":
+                clip = Clip(seq.name)
+                clip.media_reference = ExternalReference(seq.sound.filepath)
+
+            elif seq.type == "IMAGE":
+                elements = seq.elements
+                if len(elements) == 1:  # Single image
+                    image = elements[0]
+                    image_path = Path(seq.directory, image.filename)
+
+                    # Create clip
+                    clip = Clip(seq.name)
+                    clip.media_reference = ExternalReference(image_path.as_posix())
+
+                else:  # Image sequence
+                    first_image = elements[0]
+                    image_seq_dir = Path(seq.directory)
+                    # Create clip
+                    clip = Clip(seq.name)
+                    clip.media_reference = ImageSequenceReference(
+                        name_suffix=Path(first_image.filename).suffix,
+                        frame_zero_padding=4,
+                        target_url_base=image_seq_dir.as_posix(),
+                    )
+                    # TODO determine zero padding number
+            # TODO meta
+            else:
+                continue
+
+            # Add clip to track
+            print(seq, clip)
+            track.append(clip)
+
+        timeline.tracks.append(track)
+
+        print(timeline.to_json_string)
 
         return {"FINISHED"}
 
