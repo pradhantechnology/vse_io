@@ -1,5 +1,9 @@
 """Utils functions for VSE IO.
 """
+import os
+from pathlib import Path
+from string import digits
+from typing import Union
 
 
 def get_audio_extensions() -> frozenset:
@@ -81,3 +85,24 @@ def get_image_extensions() -> frozenset:
             ".tx",
         ]
     )
+
+
+def image_sequence_resolve_all(filepath: Union[str, Path]):
+    filepath = Path(filepath)
+
+    if isinstance(filepath, bytes):
+        digits = digits.encode()
+    filename_nodigits = filepath.stem.rstrip(digits)
+
+    if len(filename_nodigits) == len(filepath.stem):
+        # input isn't from a sequence
+        return []
+
+    return [
+        f.as_posix()
+        for f in filepath.parent.iterdir()
+        if f.is_file()
+        and f.name.startswith(filename_nodigits)
+        and f.name.endswith(ext)
+        and f.name[len(filename_nodigits) : -len(ext) if ext else -1].isdigit()
+    ]

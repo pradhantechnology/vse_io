@@ -22,6 +22,7 @@ bl_info = {
     "category": "Generic",
 }
 from pathlib import Path
+import re
 from typing import List, Union
 
 import opentimelineio as otio
@@ -46,7 +47,12 @@ from bpy_extras.io_utils import ExportHelper, ImportHelper
 from bpy.props import StringProperty, BoolProperty, EnumProperty
 from bpy.types import Operator
 
-from .utils import get_audio_extensions, get_image_extensions, get_video_extensions
+from .utils import (
+    get_audio_extensions,
+    get_image_extensions,
+    get_video_extensions,
+    image_sequence_resolve_all,
+)
 
 extensions = {
     "audio": get_audio_extensions(),
@@ -97,14 +103,20 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         timeline = Timeline(scene.name)
 
         # Build sequences tree
-        self.append_sequences_tree_into_stack(sequence_editor.sequences, timeline.tracks)
+        self.append_sequences_tree_into_stack(
+            sequence_editor.sequences, timeline.tracks
+        )
         # ==============
 
         print(timeline.to_json_string)
 
         return {"FINISHED"}
 
-    def append_sequences_tree_into_stack(self, sequences:List[Union[MetaSequence, MovieSequence, SoundSequence]], main_stack:Stack):
+    def append_sequences_tree_into_stack(
+        self,
+        sequences: List[Union[MetaSequence, MovieSequence, SoundSequence]],
+        main_stack: Stack,
+    ):
         """Append sequences tree into Stack object.
 
         Creates a new Stack for every meta sequence.
@@ -339,23 +351,45 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     f"{media_reference.name_prefix}*{media_reference.name_suffix}"
                 )
             )
-            image_files = [
-                {"name": image.name, "name": image.name} for image in image_files
-            ]
 
             # Create images sequence
-            # TODO raises an error when run from the Import menu
-            bpy.ops.sequencer.image_strip_add(
-                directory=sequence_directory.as_posix(),
-                files=image_files,
-                frame_start=frame_start,
+            sequence = sequences_stack.new_image(
+                name=clip.name,
+                filepath=image_files[0].as_posix(),
                 channel=channel_index,
-                fit_method="FIT",
-                use_placeholders=True,
+                frame_start=frame_start,
             )
 
-            # Get the created sequence
-            sequence = sequence_editor.active_strip
+            # Add images of sequence
+            frame = media_reference.start_frame + 1
+            for image in image_files[1:]:
+                # Get current image number
+                current_file_number = int(
+                    re.search(
+                        f"(?<={media_reference.name_prefix})(\d+?)(?={media_reference.name_suffix})",
+                        image.name,
+                    )[0]
+                )
+
+                # Add missing frames
+                while frame < current_file_number:
+                    missing_image_name = "".join(
+                        [
+                            media_reference.name_prefix,
+                            str(frame).zfill(media_reference.frame_zero_padding),
+                            media_reference.name_suffix,
+                        ]
+                    )
+                    sequence.elements.append(missing_image_name)
+
+                    # Increment current frame
+                    frame += 1
+
+                # Append the current image
+                sequence.elements.append(image.name)
+
+                # Increment current frame
+                frame += 1
 
         # Any other media reference
         else:
