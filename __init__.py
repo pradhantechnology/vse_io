@@ -26,6 +26,7 @@ import re
 from typing import List, Union
 
 import opentimelineio as otio
+from opentimelineio.opentime import RationalTime, range_from_start_end_time
 from opentimelineio.schema import (
     Clip,
     ExternalReference,
@@ -108,7 +109,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         )
         # ==============
 
-        print(timeline.to_json_string)
+        timeline.to_json_file(self.filepath)
 
         return {"FINISHED"}
 
@@ -124,7 +125,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         :param sequences: Sequences to build the Stack from
         :param main_stack: Main Stack to append sequences tree in
         """
-        sequence_editor = bpy.context.scene.sequence_editor
+        scene = bpy.context.scene
+        sequence_editor = scene.sequence_editor
+        scene_fps = scene.render.fps / scene.render.fps_base
 
         channel_index = -1
         for seq in sequences:
@@ -141,13 +144,22 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 clip = Stack(seq.name)
                 self.append_sequences_tree_into_stack(seq.sequences, clip)
 
+                # Set time
+                seq_fps = scene_fps
+
             elif seq.type == "MOVIE":
                 clip = Clip(seq.name)
                 clip.media_reference = ExternalReference(seq.filepath)
 
+                # Set time
+                seq_fps = seq.fps
+
             elif seq.type == "SOUND":
                 clip = Clip(seq.name)
                 clip.media_reference = ExternalReference(seq.sound.filepath)
+
+                # Set time
+                seq_fps = scene_fps
 
             elif seq.type == "IMAGE":
                 elements = seq.elements
@@ -159,9 +171,13 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                     clip = Clip(seq.name)
                     clip.media_reference = ExternalReference(image_path.as_posix())
 
+                    # Set time
+                    seq_fps = 0
+
                 else:  # Image sequence
                     first_image = elements[0]
                     image_seq_dir = Path(seq.directory)
+
                     # Create clip
                     clip = Clip(seq.name)
                     clip.media_reference = ImageSequenceReference(
@@ -169,9 +185,22 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                         frame_zero_padding=4,
                         target_url_base=image_seq_dir.as_posix(),
                     )
+
+                    # Set time
+                    seq_fps = scene_fps
                     # TODO determine zero padding number
             else:
                 continue
+
+            # Set time
+            if (
+                seq.frame_final_start != seq.frame_start
+                or seq.frame_final_duration != seq.frame_duration
+            ):
+                clip.source_range = range_from_start_end_time(
+                    RationalTime(seq.frame_final_start, seq_fps),
+                    RationalTime(seq.frame_final_duration, seq_fps),
+                )
 
             # Add clip to track
             track.append(clip)
@@ -304,7 +333,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     frame_start=frame_start,
                 )
 
-                channel_offset += 1 
+                channel_offset += 1
             elif type(child) is Clip:  # Build Clip
                 sequences = [
                     self.build_clip(
@@ -446,10 +475,10 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         """
         # Offset
         trimmed_range = element.trimmed_range()
-        frame_offset_start = sequence.frame_start + trimmed_range.start_time.to_frames()
+        frame_offset_start = trimmed_range.start_time.to_frames()
         # Test for optimize, don't modify VSE when not needed
-        if sequence.frame_final_start != frame_offset_start:
-            sequence.frame_final_start = frame_offset_start
+        if sequence.frame_offset_start != frame_offset_start:
+            sequence.frame_offset_start = frame_offset_start
 
         # Duration
         duration = trimmed_range.duration.to_frames()
