@@ -93,15 +93,25 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         sequence_editor = context.scene.sequence_editor
 
         # Build timeline
+        # ==============
         timeline = Timeline(scene.name)
 
-        self.build_stack_from_meta(sequence_editor.sequences, timeline.tracks)
+        # Build sequences tree
+        self.append_sequences_tree_into_stack(sequence_editor.sequences, timeline.tracks)
+        # ==============
 
         print(timeline.to_json_string)
 
         return {"FINISHED"}
 
-    def build_stack_from_meta(self, sequences, main_stack) -> Stack:
+    def append_sequences_tree_into_stack(self, sequences:List[Union[MetaSequence, MovieSequence, SoundSequence]], main_stack:Stack):
+        """Append sequences tree into Stack object.
+
+        Creates a new Stack for every meta sequence.
+
+        :param sequences: Sequences to build the Stack from
+        :param main_stack: Main Stack to append sequences tree in
+        """
         sequence_editor = bpy.context.scene.sequence_editor
 
         channel_index = -1
@@ -113,11 +123,11 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
                 main_stack.append(track)
 
-            # Create clip
+            # Create element
             # -----------
             if seq.type == "META":
                 clip = Stack(seq.name)
-                self.build_stack_from_meta(seq.sequences, clip)
+                self.append_sequences_tree_into_stack(seq.sequences, clip)
 
             elif seq.type == "MOVIE":
                 clip = Clip(seq.name)
@@ -153,8 +163,6 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
             # Add clip to track
             track.append(clip)
-
-        return main_stack
 
 
 # Only needed if you want to add into a dynamic menu
