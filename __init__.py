@@ -253,10 +253,16 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         composable_range_in_parent = composable.range_in_parent()
         frame_offset = frame_start + composable_range_in_parent.start_time.to_frames()
 
+        # Set channel offset
+        channel_offset = 0
+
         for child in composable.each_child(shallow_search=True):
             # Set frame start
             child_range_in_parent = child.range_in_parent()
             frame_start = frame_offset + child_range_in_parent.start_time.to_frames()
+
+            # Set channel
+            channel_index = channel_index + channel_offset
 
             if type(child) is Stack:  # Build Stack
 
@@ -297,6 +303,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     channel_index=channel_index,
                     frame_start=frame_start,
                 )
+
+                channel_offset += 1 
             elif type(child) is Clip:  # Build Clip
                 sequences = [
                     self.build_clip(
@@ -340,6 +348,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         """
         sequence_editor = bpy.context.scene.sequence_editor
         media_reference = clip.media_reference
+        print(channel_index)
 
         # Image sequence
         if type(media_reference) is ImageSequenceReference:
