@@ -348,7 +348,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         """
         sequence_editor = bpy.context.scene.sequence_editor
         media_reference = clip.media_reference
-        print(channel_index)
 
         # Image sequence
         if type(media_reference) is ImageSequenceReference:
@@ -445,10 +444,16 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         :param element: OpenTimelineIO Element
         :param sequence: Blender sequence
         """
+        # Offset
+        trimmed_range = element.trimmed_range()
+        frame_offset_start = sequence.frame_start + trimmed_range.start_time.to_frames()
+        # Test for optimize, don't modify VSE when not needed
+        if sequence.frame_final_start != frame_offset_start:
+            sequence.frame_final_start = frame_offset_start
+
         # Duration
-        element_range_in_parent = element.range_in_parent()
-        duration = element_range_in_parent.duration.to_frames()
-        # Test for optimize, not modify VSE when not needed
+        duration = trimmed_range.duration.to_frames()
+        # Test for optimize, don't modify VSE when not needed
         if sequence.frame_final_duration != duration:
             sequence.frame_final_duration = duration
 
