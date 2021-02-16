@@ -1,5 +1,6 @@
 # VSE IO
 :warning:**Currently in alpha testing!**
+**Feedbacks are more than welcome**
 
 This addon imports and exports editing files using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
 
@@ -8,26 +9,37 @@ This addon imports and exports editing files using the [OpenTimelineIO](https://
 ## How to
 First of all, you must install the `opentimelineio` module into Blender's python.
 
-### Installation
+### Setup
 #### Win
-- Open your Blender version folder
-- Go to `2.92 > python > bin`
-- In the URL bar, click and type `cmd`
-- Run `python.exe -m pip install opentimelineio`
+1. Open your Blender version folder
+1. Go to `2.92 > python > bin`
+1. In the URL bar, click and type `cmd`
+1. Run `python.exe -m pip install opentimelineio`
 
 #### Mac
-- Right click on your Blender package
-- "Show Package Contents"
-- Go to `Ressources > 2.92 > python`
-- Right click on `bin` folder
-- Open terminal window to the folder
-- Run `python3.7m -m pip install opentimelineio`
+1. Right click on your Blender package
+1. "Show Package Contents"
+1. Go to `Ressources > 2.92 > python`
+1. Right click on `bin` folder
+1. Open terminal window to the folder
+1. Run `python3.7m -m pip install opentimelineio`
 
 #### Linux
-- Open your Blender version folder
-- Go to `2.92 > python > bin`
-- Open a terminal to this directory
-- Run `python3.7m -m pip install opentimelineio`
+1. Open your Blender version folder
+1. Go to `2.92 > python > bin`
+1. Open a terminal to this directory
+1. Run `python3.7m -m pip install opentimelineio`
+
+### Installation
+Install it as an usual addon:
+1. Download the code as a `zip`
+1. Open Blender
+1. Open the `Preferences`
+1. Go to `Add-ons`
+1. Click on `Install...`
+1. Find the add-on on your disk
+1. Enable it
+1. Enjoy
 
 ### Usage
 #### Import
@@ -46,4 +58,4 @@ You can find the export operator in `File > Export > Timeline`.
 ### Contribute
 You can contribute by proposing MRs on `master` or by opening issues.
 
-Addon sponsored by Superprod Studio
+Add-on sponsored by Superprod Studio
