@@ -105,7 +105,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         # Build sequences tree
         self.append_sequences_tree_into_stack(
-            sequence_editor.sequences, timeline.tracks, track_frame_start=scene.frame_start
+            sequence_editor.sequences,
+            timeline.tracks,
+            track_frame_start=scene.frame_start,
         )
         # ==============
 
@@ -125,6 +127,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         :param sequences: Sequences to build the Stack from
         :param main_stack: Main Stack to append sequences tree in
+        :param track_frame_start: First frame of track beginning, used with nested meta for Stacks
         """
         scene = bpy.context.scene
         sequence_editor = scene.sequence_editor
@@ -138,6 +141,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 is_new_track = True
                 channel_index = seq.channel
                 track = Track(f"Track {channel_index}")
+                track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
 
                 main_stack.append(track)
             else:
@@ -163,7 +167,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             # -----------
             if seq.type == "META":
                 clip = Stack(seq.name)
-                self.append_sequences_tree_into_stack(seq.sequences, clip, track_frame_start=seq.frame_final_start)
+                self.append_sequences_tree_into_stack(
+                    seq.sequences, clip, track_frame_start=seq.frame_final_start
+                )
 
                 # Set time
                 seq_fps = scene_fps
@@ -233,6 +239,10 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 )
             # --------
 
+            # Determine Track kind
+            if seq.type != "SOUND":
+                track.kind = "Video"
+
             # Add clip to track
             track.append(clip)
 
@@ -272,7 +282,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         timeline = otio.adapters.read_from_file(self.filepath)
 
         # Set scene frame start and end
-        scene.frame_start = 0 if timeline.global_start_time is None else timeline.global_start_time
+        scene.frame_start = (
+            0 if timeline.global_start_time is None else timeline.global_start_time
+        )
         scene.frame_end = timeline.duration().to_frames()
 
         current_meta = sequence_editor.sequences
