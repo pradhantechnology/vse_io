@@ -52,7 +52,6 @@ from .utils import (
     get_audio_extensions,
     get_image_extensions,
     get_video_extensions,
-    image_sequence_resolve_all,
 )
 
 extensions = {
@@ -68,32 +67,21 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
     bl_idname = "sequencer.export_editing"
     bl_label = "Export Editing"
 
-    # ExportHelper mixin class uses this
-    filename_ext = ".otio"
-
     filter_glob: StringProperty(
-        default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters())}",
+        default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters(write=True))}",
         options={"HIDDEN"},
         maxlen=255,  # Max internal buffer length, longer would be clamped.
     )
 
-    # List of operator properties, the attributes will be assigned
-    # to the class instance from the operator settings before calling.
-    # use_setting: BoolProperty(
-    #     name="Example Boolean",
-    #     description="Example Tooltip",
-    #     default=True,
-    # )
-
-    # file_type: EnumProperty(
-    #     name="Example Enum",
-    #     description="Choose between two items",
-    #     items=(
-    #         ('OPT_A', "First Option", "Description one"),
-    #         ('OPT_B', "Second Option", "Description two"),
-    #     ),
-    #     default='OPT_A',
-    # )
+    filename_ext: EnumProperty(  # TODO waiting for this https://developer.blender.org/T85688
+        name="Timeline format",
+        description="Choose timeline format",
+        items=[
+            (f".{a}", a, a)
+            for a in otio.adapters.suffixes_with_defined_adapters(write=True)
+        ],
+        default=".otio",
+    )
 
     def execute(self, context):
         scene = context.scene
@@ -130,7 +118,6 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         :param track_frame_start: First frame of track beginning, used with nested meta for Stacks
         """
         scene = bpy.context.scene
-        sequence_editor = scene.sequence_editor
         scene_fps = scene.render.fps / scene.render.fps_base
 
         channel_index = -1
@@ -262,7 +249,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 def menu_func_export(self, context):
     self.layout.operator(
         SEQUENCER_OT_export_editing.bl_idname,
-        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters())})",
+        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters(write=True))})",
     )
 
 
@@ -277,7 +264,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     filename_ext = ".otio"
 
     filter_glob: StringProperty(
-        default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters())}",
+        default=f"*.{';*.'.join(otio.adapters.suffixes_with_defined_adapters(read=True))}",
         options={"HIDDEN"},
         maxlen=255,  # Max internal buffer length, longer would be clamped.
     )
@@ -420,7 +407,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         ``if track.kind == Audio`` all movie files will be loaded as sound sequences.
 
         For image sequences, place holder are used by default when frames are missing.
-        TODO Offsets available/source range
 
         :param sequences_stack:
         :param clip: Clip to create into VSE
@@ -554,7 +540,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 def menu_func_import(self, context):
     self.layout.operator(
         SEQUENCER_OT_import_editing.bl_idname,
-        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters())})",
+        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters(read=True))})",
     )
 
 
