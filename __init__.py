@@ -105,7 +105,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         # Build sequences tree
         self.append_sequences_tree_into_stack(
-            sequence_editor.sequences, timeline.tracks
+            sequence_editor.sequences, timeline.tracks, track_frame_start=scene.frame_start
         )
         # ==============
 
@@ -117,6 +117,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         self,
         sequences: List[Union[MetaSequence, MovieSequence, SoundSequence]],
         main_stack: Stack,
+        track_frame_start=0,
     ):
         """Append sequences tree into Stack object.
 
@@ -130,6 +131,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         scene_fps = scene.render.fps / scene.render.fps_base
 
         channel_index = -1
+        previous_seq = None
         for seq in sequences:
             # Create new track if changed to track above
             if seq.channel > channel_index:
@@ -138,11 +140,21 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
                 main_stack.append(track)
 
+            # Create gap
+            if track_frame_start < seq.frame_final_start:
+                gap = Gap()
+                gap.source_range = range_from_start_end_time(
+                    RationalTime(track_frame_start, scene_fps),
+                    RationalTime(seq.frame_final_start - track_frame_start, scene_fps),
+                )
+
+                track.append(gap)
+
             # Create element
             # -----------
             if seq.type == "META":
                 clip = Stack(seq.name)
-                self.append_sequences_tree_into_stack(seq.sequences, clip)
+                self.append_sequences_tree_into_stack(seq.sequences, clip, track_frame_start=seq.frame_final_start)
 
                 # Set time
                 seq_fps = scene_fps
@@ -192,15 +204,25 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             else:
                 continue
 
-            # Set time
+            # Set Time
+            # --------
+            # Set available range
+            if seq.type != "META":
+                clip.available_range = range_from_start_end_time(
+                    RationalTime(0, seq_fps),
+                    RationalTime(seq.frame_duration, seq_fps),
+                )
+
+            # Set source range
             if (
                 seq.frame_final_start != seq.frame_start
                 or seq.frame_final_duration != seq.frame_duration
             ):
                 clip.source_range = range_from_start_end_time(
-                    RationalTime(seq.frame_final_start, seq_fps),
+                    RationalTime(seq.frame_offset_start, seq_fps),
                     RationalTime(seq.frame_final_duration, seq_fps),
                 )
+            # --------
 
             # Add clip to track
             track.append(clip)
@@ -238,7 +260,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         timeline = otio.adapters.read_from_file(self.filepath)
 
         # Set scene frame start and end
-        scene.frame_start = timeline.global_start_time or scene.frame_start
+        scene.frame_start = 0 if timeline.global_start_time is None else timeline.global_start_time
         scene.frame_end = timeline.duration().to_frames()
 
         current_meta = sequence_editor.sequences
