@@ -26,7 +26,7 @@ import re
 from typing import List, Union
 
 import opentimelineio as otio
-from opentimelineio.opentime import RationalTime, range_from_start_end_time
+from opentimelineio.opentime import RationalTime, TimeRange
 from opentimelineio.schema import (
     Clip,
     ExternalReference,
@@ -135,20 +135,29 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         for seq in sequences:
             # Create new track if changed to track above
             if seq.channel > channel_index:
+                is_new_track = True
                 channel_index = seq.channel
                 track = Track(f"Track {channel_index}")
 
                 main_stack.append(track)
+            else:
+                is_new_track = False
 
             # Create gap
-            if track_frame_start < seq.frame_final_start:
-                gap = Gap()
-                gap.source_range = range_from_start_end_time(
-                    RationalTime(track_frame_start, scene_fps),
-                    RationalTime(seq.frame_final_start - track_frame_start, scene_fps),
-                )
+            if previous_seq or True:
+                if is_new_track:
+                    frames_gap = seq.frame_final_start - track_frame_start
+                else:
+                    frames_gap = seq.frame_start - previous_seq.frame_final_end
 
-                track.append(gap)
+                if frames_gap > 0:
+                    gap = Gap()
+                    gap.source_range = TimeRange(
+                        RationalTime(0, scene_fps),
+                        RationalTime(frames_gap, scene_fps),
+                    )
+
+                    track.append(gap)
 
             # Create element
             # -----------
@@ -184,7 +193,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                     clip.media_reference = ExternalReference(image_path.as_posix())
 
                     # Set time
-                    seq_fps = 0
+                    seq_fps = scene_fps
 
                 else:  # Image sequence
                     first_image = elements[0]
@@ -208,7 +217,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             # --------
             # Set available range
             if seq.type != "META":
-                clip.available_range = range_from_start_end_time(
+                clip.media_reference.available_range = TimeRange(
                     RationalTime(0, seq_fps),
                     RationalTime(seq.frame_duration, seq_fps),
                 )
@@ -218,7 +227,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 seq.frame_final_start != seq.frame_start
                 or seq.frame_final_duration != seq.frame_duration
             ):
-                clip.source_range = range_from_start_end_time(
+                clip.source_range = TimeRange(
                     RationalTime(seq.frame_offset_start, seq_fps),
                     RationalTime(seq.frame_final_duration, seq_fps),
                 )
@@ -226,6 +235,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
             # Add clip to track
             track.append(clip)
+
+            # Set previous sequences
+            previous_seq = seq
 
 
 # Only needed if you want to add into a dynamic menu
