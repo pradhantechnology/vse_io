@@ -204,18 +204,26 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 else:  # Image sequence
                     first_image = elements[0]
                     image_seq_dir = Path(seq.directory)
+                    image_filename = Path(first_image.filename)
+
+                    # Determine zero padding
+                    zero_padding = len(
+                        re.search(
+                            f"\d+?(?=\{image_filename.suffix})",
+                            image_filename.name,
+                        )[0]
+                    )
 
                     # Create clip
                     clip = Clip(seq.name)
                     clip.media_reference = ImageSequenceReference(
-                        name_suffix=Path(first_image.filename).suffix,
-                        frame_zero_padding=4,
+                        name_suffix=image_filename.suffix,
+                        frame_zero_padding=zero_padding,
                         target_url_base=image_seq_dir.as_posix(),
                     )
 
                     # Set time
                     seq_fps = scene_fps
-                    # TODO determine zero padding number
             else:
                 continue
 
