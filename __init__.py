@@ -249,7 +249,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 def menu_func_export(self, context):
     self.layout.operator(
         SEQUENCER_OT_export_editing.bl_idname,
-        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters(write=True))})",
+        text=f"Editing (.{', .'.join(otio.adapters.suffixes_with_defined_adapters(write=True))})",
     )
 
 
@@ -538,7 +538,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 def menu_func_import(self, context):
     self.layout.operator(
         SEQUENCER_OT_import_editing.bl_idname,
-        text=f"Timeline (.{', .'.join(otio.adapters.suffixes_with_defined_adapters(read=True))})",
+        text=f"Editing (.{', .'.join(otio.adapters.suffixes_with_defined_adapters(read=True))})",
     )
 
 
