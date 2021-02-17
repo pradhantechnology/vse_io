@@ -4,7 +4,7 @@
 
 This addon imports and exports editing files into Blender's Sequencer using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
 
-**Works only from Blender 2.92.**
+**Works only from [Blender 2.92](https://builder.blender.org/download/).**
 
 ## How to
 First of all, you must install the `opentimelineio` module into Blender's python.
@@ -16,7 +16,8 @@ First of all, you must install the `opentimelineio` module into Blender's python
 1. In the URL bar, click and type `cmd`
 1. Run `python.exe -m pip install opentimelineio`
 
-:warning: The current OTIO module doesn't work properly on Windows, you can install directly from the repo: `python.exe -m pip install git+https://github.com/PixarAnimationStudios/OpenTimelineIO.git`
+:warning: The current OTIO module doesn't work properly on Windows, you can install directly from the repo: `python.exe -m pip install git+https://github.com/PixarAnimationStudios/OpenTimelineIO.git`.
+Make sure you have a recent version of [CMake](https://cmake.org/download/).
 
 #### Mac
 1. Right click on your Blender package
