@@ -137,7 +137,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             # Create gap
             if previous_seq or True:
                 if is_new_track:
-                    frames_gap = seq.frame_final_start - track_frame_start
+                    frames_gap = seq.frame_start - track_frame_start
                 else:
                     frames_gap = seq.frame_start - previous_seq.frame_final_end
 
