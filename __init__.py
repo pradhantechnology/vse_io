@@ -280,9 +280,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         scene.frame_start = (
             0 if timeline.global_start_time is None else timeline.global_start_time
         )
-        scene.frame_end = timeline.duration().to_frames()
-
-        current_meta = sequence_editor.sequences
+        scene.frame_end = timeline.duration().to_frames() -1
 
         # Build tracks
         for i, track in enumerate(timeline.tracks, 1):
@@ -473,7 +471,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             media_path = Path(media_reference.target_url)
 
             # Is it defined to be a sound or actually a sound file
-            if kind == "Audio" or media_path.suffix in extensions["audio"]:
+            if kind == "Audio" or media_path.suffix.lower() in extensions["audio"]:
                 sequence = sequences_stack.new_sound(
                     name=clip.name,
                     filepath=clip.media_reference.target_url,
@@ -483,14 +481,14 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
             # Fallback on guessing if image or movie
             else:
-                if media_path.suffix in extensions["image"]:  # Image
+                if media_path.suffix.lower() in extensions["image"]:  # Image
                     sequence = sequences_stack.new_image(
                         name=clip.name,
                         filepath=clip.media_reference.target_url,
                         channel=channel_index,
                         frame_start=frame_start,
                     )
-                elif media_path.suffix in extensions["video"]:  # Movie
+                elif media_path.suffix.lower() in extensions["video"]:  # Movie
                     sequence = sequences_stack.new_movie(
                         name=clip.name,
                         filepath=clip.media_reference.target_url,
