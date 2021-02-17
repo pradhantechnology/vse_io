@@ -1,8 +1,8 @@
-# VSE IO
+# Blender VSE IO
 :warning:**Currently in alpha testing!**
 **Feedbacks are more than welcome**
 
-This addon imports and exports editing files using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
+This addon imports and exports editing files into Blender's Sequencer using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
 
 **Works only from Blender 2.92.**
 
