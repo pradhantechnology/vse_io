@@ -11,13 +11,12 @@ First of all, you must install the `opentimelineio` module into Blender's python
 
 ### Setup
 #### Win
+:warning: The current OTIO module doesn't work properly on Windows, they are working on it. The instructions are here if you wanna try it out yourself.
+
 1. Open your Blender version folder
 1. Go to `2.92 > python > bin`
 1. In the URL bar, click and type `cmd`
 1. Run `python.exe -m pip install opentimelineio`
-
-:warning: The current OTIO module doesn't work properly on Windows, you can install directly from the repo: `python.exe -m pip install git+https://github.com/PixarAnimationStudios/OpenTimelineIO.git`.
-Make sure you have a recent version of [CMake](https://cmake.org/download/).
 
 #### Mac
 1. Right click on your Blender package
