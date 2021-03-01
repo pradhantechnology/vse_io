@@ -19,7 +19,7 @@ bl_info = {
     "version": (0, 0, 1),
     "location": "",
     "warning": "",
-    "category": "Generic",
+    "category": "Sequencer",
 }
 from pathlib import Path
 import re
@@ -287,10 +287,12 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             self.build_composable(
                 sequence_editor.sequences,
                 track,
-                track.kind,
                 frame_start=scene.frame_start,
                 channel_index=i,
             )
+
+            # Add track
+            scene.tracks.add().name = track.name
 
         return {"FINISHED"}
 
@@ -298,7 +300,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         self,
         sequences_stack: List[Union[MetaSequence, MovieSequence, SoundSequence]],
         composable: Union[Stack, Track],
-        kind: str,
         channel_index=1,
         frame_start=1,
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
@@ -308,7 +309,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
         :param composable: Composable to build
-        :param kind: Way to load the media: Video or Audio
         :param channel_index: Channel to build composable, defaults to 1
         :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequences
@@ -338,7 +338,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     sequences_stack,
                     child,
-                    composable.kind,
                     channel_index=channel_index,
                     frame_start=frame_start,
                 )
@@ -367,7 +366,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     sequences_stack,
                     child,
-                    child.kind,
                     channel_index=channel_index,
                     frame_start=frame_start,
                 )
@@ -413,7 +411,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequence
         """
-        sequence_editor = bpy.context.scene.sequence_editor
         media_reference = clip.media_reference
 
         # Image sequence
@@ -549,26 +546,48 @@ def menu_func_import(self, context):
 #         ("bpy.ops.mesh.add_object", "scene_layout/object/types.html"),
 #     )
 #     return url_manual_prefix, url_manual_mapping
+class VSEIO_Track(bpy.types.PropertyGroup):
+    """Store Track data from imported timeline.
+    
+    Mostly here to be able to access fulfilled data from imported editing file.
+    Not meant to be handled during editing.
+    """
 
+    name: bpy.props.StringProperty(name="Track Name")
+
+classes = [
+    SEQUENCER_OT_export_editing,
+    SEQUENCER_OT_import_editing,
+    VSEIO_Track,
+]
 
 def register():
+
+    for cls in classes:
+        bpy.utils.register_class(cls)
+
+    # Store tracks names
+    bpy.types.Scene.tracks = bpy.props.CollectionProperty(type=VSEIO_Track)
+
     # Export
-    bpy.utils.register_class(SEQUENCER_OT_export_editing)
     bpy.types.TOPBAR_MT_file_export.append(menu_func_export)
 
     # Import
-    bpy.utils.register_class(SEQUENCER_OT_import_editing)
     bpy.types.TOPBAR_MT_file_import.append(menu_func_import)
     # bpy.utils.register_manual_map(add_object_manual_map)
 
 
 def unregister():
+
+    for cls in classes:
+        bpy.utils.unregister_class(cls)
+
+    del bpy.types.Scene.tracks
+
     # Export
-    bpy.utils.unregister_class(SEQUENCER_OT_export_editing)
     bpy.types.TOPBAR_MT_file_export.remove(menu_func_export)
 
     # Import
-    bpy.utils.unregister_class(SEQUENCER_OT_import_editing)
     bpy.types.TOPBAR_MT_file_import.remove(menu_func_import)
     # bpy.utils.unregister_manual_map(add_object_manual_map)
 
