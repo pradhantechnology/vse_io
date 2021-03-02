@@ -292,7 +292,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             )
 
             # Add track
-            scene.tracks.add().name = track.name
+            scene.tracks.add().name = track.name or f"Track {i}"
 
         return {"FINISHED"}
 
