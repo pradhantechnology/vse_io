@@ -14,12 +14,12 @@
 bl_info = {
     "name": "VSE IO",
     "author": "Félix David",
-    "description": "",
+    "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
     "blender": (2, 92, 0),
     "version": (0, 0, 1),
-    "location": "",
+    "location": "File > Import-Export",
     "warning": "",
-    "category": "Sequencer",
+    "category": "Import-Export",
 }
 from pathlib import Path
 import re

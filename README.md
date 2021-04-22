@@ -1,8 +1,52 @@
 # Blender VSE IO
+
+![VSE IO UI](images/VSE-IO_Blender.jpg)
+
 :warning:**Currently in alpha testing!**
 **Feedbacks are more than welcome**
 
 This addon imports and exports editing files into Blender's Sequencer using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
+
+### Supported formats
+- Read: ale, fcpxml, edl, xml, m3u8, otiod, otio, mb, aaf, ma, kdenlive, xges, otioz
+- Write: ale, rv, fcpxml, edl, xml, m3u8, otiod, otio, mb, aaf, ma, kdenlive, xges, otioz
+
+```mermaid
+graph LR;
+    B((Blender))
+
+    ale-->B;
+    fcpxml-->B;
+    edl-->B;
+    xml-->B;
+    m3u8-->B;
+    otiod-->B;
+    otio-->B;
+    otioz-->B;
+    mb-->B;
+    aaf-->B;
+    ma-->B;
+    kdenlive-->B;
+    xges-->B;
+
+    B-->ale_o[ale];
+    B-->fcpxml_o[fcpxml];
+    B-->edl_o[edl];
+    B-->xml_o[xml];
+    B-->m3u8_o[m3u8];
+    B-->otiod_o[otiod];
+    B-->otio_o[otio];
+    B-->otioz_o[otioz];
+    B-->mb_o[mb];
+    B-->aaf_o[aaf];
+    B-->ma_o[ma];
+    B-->kdenlive_o[kdenlive];
+    B-->xges_o[xges];
+    B-->rv;
+     
+    style B fill:#0000,stroke:#0000
+    linkStyle default interpolate basis
+```
 
 **Works only from [Blender 2.92](https://builder.blender.org/download/).**
 
@@ -11,12 +55,10 @@ First of all, you must install the `opentimelineio` module into Blender's python
 
 ### Setup
 #### Win
-:warning: The current OTIO module doesn't work properly on Windows, they are working on it. The instructions are here if you wanna try it out yourself.
-
 1. Open your Blender version folder
 1. Go to `2.92 > python > bin`
 1. In the URL bar, click and type `cmd`
-1. Run `python.exe -m pip install opentimelineio`
+1. Run `python.exe -m pip install git+https://github.com/PixarAnimationStudios/OpenTimelineIO.git`
 
 #### Mac
 1. Right click on your Blender package
@@ -45,10 +87,10 @@ Install it as an usual addon:
 
 ### Usage
 #### Import
-You can find the import operator in `File > Import > Timeline`.
+You can find the import operator in `File > Import > Editing`.
 
 #### Export
-You can find the export operator in `File > Export > Timeline`.
+You can find the export operator in `File > Export > Editing`.
 
 ##### Settings
 - Timeline format: You can choose the format to export your editing.
