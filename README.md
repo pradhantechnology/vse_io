@@ -99,6 +99,28 @@ You can find the export operator in `File > Export > Editing`.
     That's because of: https://developer.blender.org/T85688.
     Let's see how it goes**
 
+### Features
+#### Environment variables in paths
+Adding environment variables in [external references](path.to.otio) paths is allowed:
+
+```python
+clip.media_reference = otio.schema.ExternalReference(target_url="$PROJECT_ROOT/rel/path/to/foo.mov")
+clip.media_reference = otio.schema.ExternalReference(target_url="${PROJECT_ROOT}/rel/path/to/foo.mov")
+```
+
+#### Footage handles
+Using OpenTimelineIO you can define if the current version has frame handles at start and end: offset by a certain number of frames in the beginning and stripped at the end. Default is 0 frame handles, the whole media is used.
+
+`Clip.source_range = TimeRange`
+
+```python
+clip = otio.schema.Clip()
+clip.source_range = otio.opentime.range_from_start_end_time(
+    otio.opentime.RationalTime(10, 25),
+    otio.opentime.RationalTime(media_length - 10, 25)
+)
+```
+
 ### Contribute
 You can contribute by proposing MRs on `master` or by opening issues.
 

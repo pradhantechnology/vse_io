@@ -21,6 +21,7 @@ bl_info = {
     "warning": "",
     "category": "Import-Export",
 }
+from os.path import expandvars
 from pathlib import Path
 import re
 from typing import List, Union
@@ -280,7 +281,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         scene.frame_start = (
             0 if timeline.global_start_time is None else timeline.global_start_time
         )
-        scene.frame_end = timeline.duration().to_frames() -1
+        scene.frame_end = timeline.duration().to_frames() - 1
 
         # Build tracks
         for i, track in enumerate(timeline.tracks, 1):
@@ -415,7 +416,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         # Image sequence
         if type(media_reference) is ImageSequenceReference:
-            sequence_directory = Path(media_reference.target_url_base)
+            sequence_directory = Path(expandvars(media_reference.target_url_base))
 
             # Get image files
             image_files = sorted(
@@ -465,13 +466,13 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         # Any other media reference
         else:
-            media_path = Path(media_reference.target_url)
+            media_path = Path(expandvars(media_reference.target_url))
 
             # Is it defined to be a sound or actually a sound file
             if kind == "Audio" or media_path.suffix.lower() in extensions["audio"]:
                 sequence = sequences_stack.new_sound(
                     name=clip.name,
-                    filepath=clip.media_reference.target_url,
+                    filepath=media_path.as_posix(),
                     channel=channel_index,
                     frame_start=frame_start,
                 )
@@ -481,14 +482,14 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 if media_path.suffix.lower() in extensions["image"]:  # Image
                     sequence = sequences_stack.new_image(
                         name=clip.name,
-                        filepath=clip.media_reference.target_url,
+                        filepath=media_path.as_posix(),
                         channel=channel_index,
                         frame_start=frame_start,
                     )
                 elif media_path.suffix.lower() in extensions["video"]:  # Movie
                     sequence = sequences_stack.new_movie(
                         name=clip.name,
-                        filepath=clip.media_reference.target_url,
+                        filepath=media_path.as_posix(),
                         channel=channel_index,
                         frame_start=frame_start,
                     )
@@ -548,18 +549,20 @@ def menu_func_import(self, context):
 #     return url_manual_prefix, url_manual_mapping
 class VSEIO_Track(bpy.types.PropertyGroup):
     """Store Track data from imported timeline.
-    
+
     Mostly here to be able to access fulfilled data from imported editing file.
     Not meant to be handled during editing.
     """
 
     name: bpy.props.StringProperty(name="Track Name")
 
+
 classes = [
     SEQUENCER_OT_export_editing,
     SEQUENCER_OT_import_editing,
     VSEIO_Track,
 ]
+
 
 def register():
 
