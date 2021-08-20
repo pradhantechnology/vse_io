@@ -31,12 +31,17 @@ from opentimelineio.opentime import RationalTime, TimeRange
 from opentimelineio.schema import (
     Clip,
     ExternalReference,
-    ImageSequenceReference,
     Gap,
     Stack,
     Timeline,
     Track,
 )
+
+handles_images_sequences = int(otio.__version__.split(".")[1]) > 11
+if handles_images_sequences:
+    from opentimelineio.schema import (
+        ImageSequenceReference,
+    )
 
 import bpy
 from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
@@ -190,6 +195,13 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                     seq_fps = scene_fps
 
                 else:  # Image sequence
+                    if not handles_images_sequences:
+                        self.report(
+                            {"ERROR"},
+                            "Installed version of OpenTimelineIO doesn't handle image sequences. Please upgrade it.",
+                        )
+                        return
+
                     first_image = elements[0]
                     image_seq_dir = Path(seq.directory)
                     image_filename = Path(first_image.filename)
@@ -281,7 +293,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         scene.frame_start = (
             0 if timeline.global_start_time is None else timeline.global_start_time
         )
-        scene.frame_end = timeline.duration().to_frames() - 1
+        scene.frame_end = otio.opentime.to_frames(timeline.duration()) - 1
+        # TODO otio.opentime.to_frames() must be replaced by timeline.duration().to_frames() when retrocompatibility
+        # won't be necessary any more, let's say 1 year after Blender 3.0 and OTIO 0.14.0 release.
 
         # Build tracks
         for i, track in enumerate(timeline.tracks, 1):
@@ -320,7 +334,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         # Set frame offset for all nested elements
         composable_range_in_parent = composable.range_in_parent()
-        frame_offset = frame_start + composable_range_in_parent.start_time.to_frames()
+        frame_offset = frame_start + otio.opentime.to_frames(
+            composable_range_in_parent.start_time
+        )
 
         # Set channel offset
         channel_offset = 0
@@ -328,7 +344,9 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         for child in composable.each_child(shallow_search=True):
             # Set frame start
             child_range_in_parent = child.range_in_parent()
-            frame_start = frame_offset + child_range_in_parent.start_time.to_frames()
+            frame_start = frame_offset + otio.opentime.to_frames(
+                child_range_in_parent.start_time
+            )
 
             # Set channel
             channel_index = channel_index + channel_offset
@@ -415,7 +433,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         media_reference = clip.media_reference
 
         # Image sequence
-        if type(media_reference) is ImageSequenceReference:
+        if handles_images_sequences and type(media_reference) is ImageSequenceReference:
             sequence_directory = Path(expandvars(media_reference.target_url_base))
 
             # Get image files
@@ -466,6 +484,13 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         # Any other media reference
         else:
+            if str(type(media_reference)) == "ImageSequenceReference":
+                self.report(
+                    {"ERROR"},
+                    "Installed version of OpenTimelineIO doesn't handle image sequences. Please upgrade it.",
+                )
+                return
+
             media_path = Path(expandvars(media_reference.target_url))
 
             # Is it defined to be a sound or actually a sound file
@@ -511,13 +536,13 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         """
         # Offset
         trimmed_range = element.trimmed_range()
-        frame_offset_start = trimmed_range.start_time.to_frames()
+        frame_offset_start = otio.opentime.to_frames(trimmed_range.start_time)
         # Test for optimize, don't modify VSE when not needed
         if sequence.frame_offset_start != frame_offset_start:
             sequence.frame_offset_start = frame_offset_start
 
         # Duration
-        duration = trimmed_range.duration.to_frames()
+        duration = otio.opentime.to_frames(trimmed_range.duration)
         # Test for optimize, don't modify VSE when not needed
         if sequence.frame_final_duration != duration:
             sequence.frame_final_duration = duration
