@@ -122,6 +122,19 @@ clip.source_range = otio.opentime.range_from_start_end_time(
 ```
 
 ### Contribute
-You can contribute by proposing MRs on `master` or by opening issues.
+You can contribute by proposing MRs on `master` or by opening/solving issues.
+
+#### Automatic tests
+This add-on is using Pytest via a [fork](https://github.com/Tilix4/blender-addon-tester/tree/app_template) of [Blender Addon Tester](https://github.com/nangtani/blender-addon-tester) to run tests into Blender.
+
+*NB: It's recommended to use a [Virtual Env](https://docs.python.org/3/library/venv.html#creating-virtual-environments).*
+
+From `stax` directory: 
+1. cd `./tests/utils/`
+1. `pip install -r requirements.txt`
+1. Set an environment variable to target **Blender binary executable** 
+   - Unix: `export STAX_BL_PATH=/path/to/blender/binary`
+   - Win: `set STAX_BL_PATH=/path/to/blender/binary.exe`
+1. `python3 run_tests.py`
 
 Add-on sponsored by Superprod Studio

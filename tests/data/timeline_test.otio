@@ -1,0 +1,577 @@
+{
+    "OTIO_SCHEMA": "Timeline.1",
+    "global_start_time": null,
+    "metadata": {
+        "frame_rate": 25
+    },
+    "name": null,
+    "tracks": {
+        "OTIO_SCHEMA": "Stack.1",
+        "children": [
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "children": [
+                  {
+                      "OTIO_SCHEMA": "Stack.1",
+                      "children": [
+                          {
+                              "OTIO_SCHEMA": "Track.1",
+                              "children": [
+                                  {
+                                      "OTIO_SCHEMA": "Clip.1",
+                                      "effects": [],
+                                      "markers": [],
+                                      "media_reference": {
+                                          "OTIO_SCHEMA": "ExternalReference.1",
+                                          "available_range": null,
+                                          "metadata": {},
+                                          "name": null,
+                                          "target_url": "../../../../docs/source/user/images/DragInTime.mp4"
+                                      },
+                                      "metadata": {},
+                                      "name": null,
+                                      "source_range": null
+                                  }
+                              ],
+                              "effects": [],
+                              "kind": "Video",
+                              "markers": [],
+                              "metadata": {
+                                  "review_enabled": false
+                              },
+                              "name": "DragInTime.mp4",
+                              "source_range": null
+                          }
+                      ],
+                      "effects": [],
+                      "markers": [],
+                      "metadata": {},
+                      "name": "DragInTime",
+                      "source_range": {
+                          "OTIO_SCHEMA": "TimeRange.1",
+                          "duration": {
+                              "OTIO_SCHEMA": "RationalTime.1",
+                              "rate": 25.0,
+                              "value": 228.0
+                          },
+                          "start_time": {
+                              "OTIO_SCHEMA": "RationalTime.1",
+                              "rate": 25.0,
+                              "value": 0.0
+                          }
+                      }
+                  },
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/Compare_SideBySide.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {},
+                                "name": "Compare_SideBySide.mp4",
+                                "source_range": null
+                            },
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/Compare_DetachView.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {},
+                                "name": "Compare_Blend.mp4",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "Compare",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 534.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    },
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/ExportTimeline.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {
+                                    "review_enabled": false
+                                },
+                                "name": "ExportTimeline.mp4",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "ExportTimeline",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 84.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    }
+                ],
+                "effects": [],
+                "kind": "Video",
+                "markers": [],
+                "metadata": {},
+                "name": "Animation",
+                "source_range": null
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "children": [
+                  {
+                      "OTIO_SCHEMA": "Stack.1",
+                      "children": [
+                          {
+                              "OTIO_SCHEMA": "Track.1",
+                              "children": [
+                                  {
+                                      "OTIO_SCHEMA": "Clip.1",
+                                      "effects": [],
+                                      "markers": [],
+                                      "media_reference": {
+                                          "OTIO_SCHEMA": "ExternalReference.1",
+                                          "available_range": null,
+                                          "metadata": {},
+                                          "name": null,
+                                          "target_url": "../../../../docs/source/user/images/ExternalEdit.mp4"
+                                      },
+                                      "metadata": {},
+                                      "name": null,
+                                      "source_range": null
+                                  }
+                              ],
+                              "effects": [],
+                              "kind": "Video",
+                              "markers": [],
+                              "metadata": {},
+                              "name": "ExternalEdit.mp4",
+                              "source_range": null
+                          }
+                      ],
+                      "effects": [],
+                      "markers": [],
+                      "metadata": {},
+                      "name": "ExternalEdit",
+                      "source_range": {
+                          "OTIO_SCHEMA": "TimeRange.1",
+                          "duration": {
+                              "OTIO_SCHEMA": "RationalTime.1",
+                              "rate": 25.0,
+                              "value": 228.0
+                          },
+                          "start_time": {
+                              "OTIO_SCHEMA": "RationalTime.1",
+                              "rate": 25.0,
+                              "value": 0.0
+                          }
+                      }
+                  },
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/Drawing_Display.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {
+                                    "review_enabled": false
+                                },
+                                "name": "Drawing_Display.mp4",
+                                "source_range": null
+                            },
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/Drawing_Keyframes.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {
+                                    "review_enabled": false
+                                },
+                                "name": "Drawing_Keyframes.mp4",
+                                "source_range": null
+                            },
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/Drawing_Workflow.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {
+                                    "review_enabled": false
+                                },
+                                "name": "Drawing Stack",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "Drawing",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 534.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    },
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/LoadTimeline.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {},
+                                "name": "LoadTimeline.mp4",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "LoadTimeline",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 84.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    }
+                ],
+                "effects": [],
+                "kind": "Video",
+                "markers": [],
+                "metadata": {},
+                "name": "Drawing",
+                "source_range": null
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "children": [
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/PlayButtons.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {
+                                    "review_enabled": false
+                                },
+                                "name": "PlayButtons.mp4",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "PlayButtons",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 534.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    },
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "../../../../docs/source/user/images/Shape_Rectangle.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {},
+                                "name": "Reply.mp4",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "Reply",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 228.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    },
+                    {
+                        "OTIO_SCHEMA": "Stack.1",
+                        "children": [
+                            {
+                                "OTIO_SCHEMA": "Track.1",
+                                "children": [
+                                    {
+                                        "OTIO_SCHEMA": "Clip.1",
+                                        "effects": [],
+                                        "markers": [],
+                                        "media_reference": {
+                                            "OTIO_SCHEMA": "ExternalReference.1",
+                                            "available_range": null,
+                                            "metadata": {},
+                                            "name": null,
+                                            "target_url": "$REPO_ROOT/docs/source/user/images/ScrollInTime.mp4"
+                                        },
+                                        "metadata": {},
+                                        "name": null,
+                                        "source_range": null
+                                    }
+                                ],
+                                "effects": [],
+                                "kind": "Video",
+                                "markers": [],
+                                "metadata": {
+                                    "review_enabled": false
+                                },
+                                "name": "ScrollInTime.mp4",
+                                "source_range": null
+                            }
+                        ],
+                        "effects": [],
+                        "markers": [],
+                        "metadata": {},
+                        "name": "ScrollInTime",
+                        "source_range": {
+                            "OTIO_SCHEMA": "TimeRange.1",
+                            "duration": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 84.0
+                            },
+                            "start_time": {
+                                "OTIO_SCHEMA": "RationalTime.1",
+                                "rate": 25.0,
+                                "value": 0.0
+                            }
+                        }
+                    }
+                ],
+                "effects": [],
+                "kind": "Video",
+                "markers": [],
+                "metadata": {
+                    "type": "task"
+                },
+                "name": "UI",
+                "source_range": null
+            }
+        ],
+        "effects": [],
+        "markers": [],
+        "metadata": {},
+        "name": "tracks",
+        "source_range": null
+    }
+}

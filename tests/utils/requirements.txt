@@ -1,0 +1,2 @@
+pytest
+git+https://github.com/Tilix4/blender-addon-tester.git@app_template
