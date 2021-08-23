@@ -446,7 +446,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             # Create images sequence
             sequence = sequences_stack.new_image(
                 name=clip.name,
-                filepath=image_files[0].as_posix(),
+                filepath=str(image_files[0]),
                 channel=channel_index,
                 frame_start=frame_start,
             )
@@ -497,7 +497,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             if kind == "Audio" or media_path.suffix.lower() in extensions["audio"]:
                 sequence = sequences_stack.new_sound(
                     name=clip.name,
-                    filepath=media_path.as_posix(),
+                    filepath=str(media_path),
                     channel=channel_index,
                     frame_start=frame_start,
                 )
@@ -507,14 +507,14 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 if media_path.suffix.lower() in extensions["image"]:  # Image
                     sequence = sequences_stack.new_image(
                         name=clip.name,
-                        filepath=media_path.as_posix(),
+                        filepath=str(media_path),
                         channel=channel_index,
                         frame_start=frame_start,
                     )
                 elif media_path.suffix.lower() in extensions["video"]:  # Movie
                     sequence = sequences_stack.new_movie(
                         name=clip.name,
-                        filepath=media_path.as_posix(),
+                        filepath=str(media_path),
                         channel=channel_index,
                         frame_start=frame_start,
                     )
