@@ -300,7 +300,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             self.build_composable(
                 sequence_editor.sequences,
                 track,
-                frame_start=scene.frame_start,
+                frame_offset=scene.frame_start,
                 channel_index=i,
             )
 
@@ -314,7 +314,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         sequences_stack: List[Union[MetaSequence, MovieSequence, SoundSequence]],
         composable: Union[Stack, Track],
         channel_index=1,
-        frame_start=1,
+        frame_offset=1,
     ) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
         """Build composable (Stack, Track).
 
@@ -336,9 +336,12 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         for child in composable.each_child(shallow_search=True):
             # Set frame start
             child_range_in_parent = child.range_in_parent()
-            frame_start = frame_start + otio.opentime.to_frames(
+            frame_start = frame_offset + otio.opentime.to_frames(
                 child_range_in_parent.start_time
             )
+            print(frame_start, otio.opentime.to_frames(
+                child_range_in_parent.start_time
+            ))
 
             # Set channel
             channel_index = channel_index + channel_offset
@@ -350,7 +353,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     sequences_stack,
                     child,
                     channel_index=channel_index,
-                    frame_start=frame_start,
+                    frame_offset=frame_start,
                 )
 
                 # Make meta
@@ -378,7 +381,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     sequences_stack,
                     child,
                     channel_index=channel_index,
-                    frame_start=frame_start,
+                    frame_offset=frame_start,
                 )
 
                 channel_offset += 1
@@ -479,7 +482,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             if type(media_reference).__name__ == "UnknownSchema":
                 self.report(
                     {"ERROR"},
-                    "Installed version of OpenTimelineIO doesn't handle this schema. Please upgrade it.",
+                    f"Installed version of OpenTimelineIO doesn't handle the schema of {clip}. Please upgrade it.",
                 )
                 return
 
