@@ -332,19 +332,13 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         sequence_editor = context.scene.sequence_editor
         created_sequences = []
 
-        # Set frame offset for all nested elements
-        composable_range_in_parent = composable.range_in_parent()
-        frame_offset = frame_start + otio.opentime.to_frames(
-            composable_range_in_parent.start_time
-        )
-
         # Set channel offset
         channel_offset = 0
 
         for child in composable.each_child(shallow_search=True):
             # Set frame start
             child_range_in_parent = child.range_in_parent()
-            frame_start = frame_offset + otio.opentime.to_frames(
+            frame_start = frame_start + otio.opentime.to_frames(
                 child_range_in_parent.start_time
             )
 
