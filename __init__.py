@@ -340,9 +340,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             frame_start = frame_offset + otio.opentime.to_frames(
                 child_range_in_parent.start_time
             )
-            print(frame_start, otio.opentime.to_frames(
-                child_range_in_parent.start_time
-            ))
 
             # Set channel
             channel_index = channel_index + channel_offset
