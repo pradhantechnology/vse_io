@@ -103,7 +103,8 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         )
         # ==============
 
-        timeline.to_json_file(self.filepath)
+        # TODO use timeline.to_json_file() when 0.14.0 is supported everywhere
+        otio.adapters.write_to_file(timeline, self.filepath)
 
         return {"FINISHED"}
 
