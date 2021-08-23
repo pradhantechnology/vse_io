@@ -45,13 +45,11 @@ if handles_images_sequences:
 
 import bpy
 from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
-from bpy.props import FloatVectorProperty
-from mathutils import Vector
 
 # ImportHelper is a helper class, defines filename and
 # invoke() function which calls the file selector.
 from bpy_extras.io_utils import ExportHelper, ImportHelper
-from bpy.props import StringProperty, BoolProperty, EnumProperty
+from bpy.props import StringProperty, EnumProperty
 from bpy.types import Operator
 
 from .utils import (
@@ -398,7 +396,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = []
 
             # Keep new sequences
-            created_sequences.extend(sequences)
+            created_sequences.extend([seq for seq in sequences if seq])
 
         return created_sequences
 
@@ -478,10 +476,10 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
         # Any other media reference
         else:
-            if str(type(media_reference)) == "ImageSequenceReference":
+            if type(media_reference).__name__ == "UnknownSchema":
                 self.report(
                     {"ERROR"},
-                    "Installed version of OpenTimelineIO doesn't handle image sequences. Please upgrade it.",
+                    "Installed version of OpenTimelineIO doesn't handle this schema. Please upgrade it.",
                 )
                 return
 
