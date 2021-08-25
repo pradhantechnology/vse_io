@@ -15,7 +15,7 @@ bl_info = {
     "name": "VSE IO",
     "author": "Félix David",
     "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
-    "blender": (2, 92, 0),
+    "blender": (2, 93, 0),
     "version": (0, 2, 0),
     "location": "File > Import-Export",
     "warning": "",
@@ -327,8 +327,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         :param frame_start: First frame of clip's sequence, defaults to 1
         :return: Created sequences
         """
-        context = bpy.context
-        sequence_editor = context.scene.sequence_editor
         created_sequences = []
 
         # Set channel offset
@@ -345,34 +343,25 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
             channel_index = channel_index + channel_offset
 
             if type(child) is Stack:  # Build Stack
+                meta = sequences_stack.new_meta(
+                    child.name,
+                    channel_index,
+                    frame_start,
+                )
 
                 # Build into VSE
                 sequences = self.build_composable(
-                    sequences_stack,
+                    meta.sequences,
                     child,
                     channel_index=channel_index,
                     frame_offset=frame_start,
                 )
 
-                # Make meta
-                bpy.ops.sequencer.select_all(action="DESELECT")
-                for seq in sequences:
-                    seq.select = True
+                # Apply stack attributes to meta
+                self.set_data(child, meta)
 
-                if context.selected_sequences:
-                    # To keep the meta on the correct channel
-                    sequence_editor.active_strip = sequences[0]
-                    bpy.ops.sequencer.meta_make()
-                    meta = sequence_editor.active_strip
-
-                    # Set time
-                    meta.frame_final_start = frame_start
-
-                    # Apply stack attributes to meta
-                    self.set_data(child, meta)
-
-                    # Update sequences to return
-                    sequences = [meta]
+                # Update sequences to return
+                sequences = [meta]
 
             elif type(child) is Track:  # Build Track
                 sequences = self.build_composable(
