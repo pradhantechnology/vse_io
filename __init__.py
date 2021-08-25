@@ -16,7 +16,7 @@ bl_info = {
     "author": "Félix David",
     "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
     "blender": (2, 93, 0),
-    "version": (0, 2, 0),
+    "version": (0, 2, 2),
     "location": "File > Import-Export",
     "warning": "",
     "category": "Import-Export",
