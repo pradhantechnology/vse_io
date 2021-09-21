@@ -16,7 +16,7 @@ bl_info = {
     "author": "Félix David",
     "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
     "blender": (2, 93, 0),
-    "version": (0, 2, 3),
+    "version": (0, 2, 4),
     "location": "File > Import-Export",
     "warning": "",
     "category": "Import-Export",
@@ -51,6 +51,7 @@ from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 from bpy.props import StringProperty, EnumProperty
 from bpy.types import Operator
+from operator import attrgetter
 
 from .utils import (
     get_audio_extensions,
@@ -125,28 +126,20 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         scene = bpy.context.scene
         scene_fps = scene.render.fps / scene.render.fps_base
 
-        channel_index = -1
-        previous_seq = None
         created_sequences_count = 0
-        for seq in sequences:
-            # Create new track if changed to track above
-            if seq.channel > channel_index:
-                is_new_track = True
-                channel_index = seq.channel
-                track = Track(f"Track {channel_index}")
-                track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
+        for channel_index in range(1, 32):
+            track_sequences = sorted([s for s in sequences if s.channel == channel_index], key=attrgetter('frame_final_start'))
+            
+            # Create new track TODO manage scene.tracks names
+            track = Track(f"Track {channel_index}")
+            track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
 
-                main_stack.append(track)
-            else:
-                is_new_track = False
+            main_stack.append(track)
 
-            # Create gap
-            if previous_seq or True:
-                if is_new_track:
-                    frames_gap = seq.frame_start - track_frame_start
-                else:
-                    frames_gap = seq.frame_start - previous_seq.frame_final_end
-
+            last_bound = scene.frame_start
+            for seq in track_sequences:
+                # Create gap
+                frames_gap = seq.frame_final_start - last_bound
                 if frames_gap > 0:
                     gap = Gap()
                     gap.source_range = TimeRange(
@@ -156,113 +149,113 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
                     track.append(gap)
 
-            # Create element
-            # -----------
-            if seq.type == "META":
-                clip = Stack(seq.name)
-                self.append_sequences_tree_into_stack(
-                    seq.sequences, clip, track_frame_start=seq.frame_final_start
-                )
-
-                # Set time
-                seq_fps = scene_fps
-
-            elif seq.type == "MOVIE":
-                clip = Clip(seq.name)
-                clip.media_reference = ExternalReference(seq.filepath)
-
-                # Set time
-                seq_fps = seq.fps
-
-            elif seq.type == "SOUND":
-                clip = Clip(seq.name)
-                clip.media_reference = ExternalReference(seq.sound.filepath)
-
-                # Set time
-                seq_fps = scene_fps
-
-            elif seq.type == "IMAGE":
-                elements = seq.elements
-                if len(elements) == 1:  # Single image
-                    image = elements[0]
-                    image_path = Path(seq.directory, image.filename)
-
-                    # Create clip
-                    clip = Clip(seq.name)
-                    clip.media_reference = ExternalReference(image_path.as_posix())
+                # Create element
+                # -----------
+                if seq.type == "META":
+                    clip = Stack(seq.name)
+                    self.append_sequences_tree_into_stack(
+                        seq.sequences, clip, track_frame_start=seq.frame_final_start
+                    )
 
                     # Set time
                     seq_fps = scene_fps
 
-                else:  # Image sequence
-                    if not handles_images_sequences:
-                        self.report(
-                            {"ERROR"},
-                            "Installed version of OpenTimelineIO doesn't handle image sequences. Please upgrade it.",
+                elif seq.type == "MOVIE":
+                    clip = Clip(seq.name)
+                    clip.media_reference = ExternalReference(seq.filepath)
+
+                    # Set time
+                    seq_fps = seq.fps
+
+                elif seq.type == "SOUND":
+                    clip = Clip(seq.name)
+                    clip.media_reference = ExternalReference(seq.sound.filepath)
+
+                    # Set time
+                    seq_fps = scene_fps
+
+                elif seq.type == "IMAGE":
+                    elements = seq.elements
+                    if len(elements) == 1:  # Single image
+                        image = elements[0]
+                        image_path = Path(seq.directory, image.filename)
+
+                        # Create clip
+                        clip = Clip(seq.name)
+                        clip.media_reference = ExternalReference(image_path.as_posix())
+
+                        # Set time
+                        seq_fps = scene_fps
+
+                    else:  # Image sequence
+                        if not handles_images_sequences:
+                            self.report(
+                                {"ERROR"},
+                                "Installed version of OpenTimelineIO doesn't handle image sequences. Please upgrade it.",
+                            )
+                            return
+
+                        first_image = elements[0]
+                        image_seq_dir = Path(seq.directory)
+                        image_filename = Path(first_image.filename)
+
+                        # Determine zero padding
+                        zero_padding = len(
+                            re.search(
+                                f"\d+?(?=\{image_filename.suffix})",
+                                image_filename.name,
+                            )[0]
                         )
-                        return
 
-                    first_image = elements[0]
-                    image_seq_dir = Path(seq.directory)
-                    image_filename = Path(first_image.filename)
+                        # Create clip
+                        clip = Clip(seq.name)
+                        clip.media_reference = ImageSequenceReference(
+                            name_suffix=image_filename.suffix,
+                            frame_zero_padding=zero_padding,
+                            target_url_base=image_seq_dir.as_posix(),
+                        )
 
-                    # Determine zero padding
-                    zero_padding = len(
-                        re.search(
-                            f"\d+?(?=\{image_filename.suffix})",
-                            image_filename.name,
-                        )[0]
+                        # Set time
+                        seq_fps = scene_fps
+                else:
+                    continue
+
+                # Set Time
+                # --------
+                # Set available range
+                if seq.type != "META":
+                    clip.media_reference.available_range = TimeRange(
+                        RationalTime(0, seq_fps),
+                        RationalTime(seq.frame_duration, seq_fps),
                     )
 
-                    # Create clip
-                    clip = Clip(seq.name)
-                    clip.media_reference = ImageSequenceReference(
-                        name_suffix=image_filename.suffix,
-                        frame_zero_padding=zero_padding,
-                        target_url_base=image_seq_dir.as_posix(),
+                # Set source range
+                if (
+                    seq.frame_final_start != seq.frame_start
+                    or seq.frame_final_duration != seq.frame_duration
+                ):
+                    clip.source_range = TimeRange(
+                        RationalTime(seq.frame_offset_start, seq_fps),
+                        RationalTime(seq.frame_final_duration, seq_fps),
                     )
+                # --------
 
-                    # Set time
-                    seq_fps = scene_fps
-            else:
-                continue
+                # Determine Track kind
+                if seq.type != "SOUND":
+                    track.kind = "Video"
 
-            # Set Time
-            # --------
-            # Set available range
-            if seq.type != "META":
-                clip.media_reference.available_range = TimeRange(
-                    RationalTime(0, seq_fps),
-                    RationalTime(seq.frame_duration, seq_fps),
-                )
+                # Add clip to track
+                track.append(clip)
 
-            # Set source range
-            if (
-                seq.frame_final_start != seq.frame_start
-                or seq.frame_final_duration != seq.frame_duration
-            ):
-                clip.source_range = TimeRange(
-                    RationalTime(seq.frame_offset_start, seq_fps),
-                    RationalTime(seq.frame_final_duration, seq_fps),
-                )
-            # --------
+                # Set last bound
+                last_bound = seq.frame_final_end
 
-            # Determine Track kind
-            if seq.type != "SOUND":
-                track.kind = "Video"
-
-            # Add clip to track
-            track.append(clip)
-
-            # Set previous sequences
-            previous_seq = seq
-
-            # Avoid out of RAM
-            if created_sequences_count >= 85:
-                bpy.ops.sequencer.refresh_all()
-                created_sequences_count = 0
-            else:
-                created_sequences_count += 1
+                # Avoid out of RAM
+                if created_sequences_count >= 85:
+                    bpy.ops.sequencer.refresh_all()
+                    created_sequences_count = 0
+                else:
+                    created_sequences_count += 1
 
 
 # Only needed if you want to add into a dynamic menu
