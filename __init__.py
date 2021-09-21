@@ -127,6 +127,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         channel_index = -1
         previous_seq = None
+        created_sequences_count = 0
         for seq in sequences:
             # Create new track if changed to track above
             if seq.channel > channel_index:
@@ -255,6 +256,13 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
             # Set previous sequences
             previous_seq = seq
+
+            # Avoid out of RAM
+            if created_sequences_count >= 85:
+                bpy.ops.sequencer.refresh_all()
+                created_sequences_count = 0
+            else:
+                created_sequences_count += 1
 
 
 # Only needed if you want to add into a dynamic menu
