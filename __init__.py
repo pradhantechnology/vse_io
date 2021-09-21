@@ -16,7 +16,7 @@ bl_info = {
     "author": "Félix David",
     "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
     "blender": (2, 93, 0),
-    "version": (0, 2, 2),
+    "version": (0, 2, 3),
     "location": "File > Import-Export",
     "warning": "",
     "category": "Import-Export",
@@ -328,6 +328,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         :return: Created sequences
         """
         created_sequences = []
+        created_sequences_count = 0
 
         # Set channel offset
         channel_offset = 0
@@ -382,6 +383,14 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                         frame_start=frame_start,
                     )
                 ]
+
+                # Avoid out of RAM
+                if created_sequences_count >= 85:
+                    bpy.ops.sequencer.refresh_all()
+                    created_sequences_count = 0
+                else:
+                    created_sequences_count += 1
+
             else:
                 sequences = []
 
