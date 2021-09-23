@@ -105,7 +105,16 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         # ==============
 
         # TODO use timeline.to_json_file() when 0.14.0 is supported everywhere
-        otio.adapters.write_to_file(timeline, self.filepath)
+
+        # Customize export for specific formats
+        kwargs = {}
+        # AAF
+        if Path(self.filepath).suffix == ".aaf":
+            kwargs["use_empty_mob_ids"] = True
+
+
+        # Export
+        otio.adapters.write_to_file(timeline, self.filepath, **kwargs)
 
         return {"FINISHED"}
 
