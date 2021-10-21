@@ -232,21 +232,16 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 # Set Time
                 # --------
                 # Set available range
-                if seq.type != "META":
-                    clip.media_reference.available_range = TimeRange(
-                        RationalTime(0, seq_fps),
-                        RationalTime(seq.frame_duration, seq_fps),
-                    )
+                clip.media_reference.available_range = TimeRange(
+                    RationalTime(0, seq_fps),
+                    RationalTime(seq.frame_duration, seq_fps),
+                )
 
                 # Set source range
-                if (
-                    seq.frame_final_start != seq.frame_start
-                    or seq.frame_final_duration != seq.frame_duration
-                ):
-                    clip.source_range = TimeRange(
-                        RationalTime(seq.frame_offset_start, seq_fps),
-                        RationalTime(seq.frame_final_duration, seq_fps),
-                    )
+                clip.source_range = TimeRange(
+                    RationalTime(seq.frame_offset_start, seq_fps),
+                    RationalTime(seq.frame_final_duration, seq_fps),
+                )
                 # --------
 
                 # Determine Track kind
