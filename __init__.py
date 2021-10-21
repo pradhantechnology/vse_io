@@ -16,7 +16,7 @@ bl_info = {
     "author": "Félix David",
     "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
     "blender": (2, 93, 0),
-    "version": (0, 2, 5),
+    "version": (0, 2, 6),
     "location": "File > Import-Export",
     "warning": "",
     "category": "Import-Export",
@@ -138,6 +138,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         created_sequences_count = 0
         for channel_index in range(1, 32):
             track_sequences = sorted([s for s in sequences if s.channel == channel_index], key=attrgetter('frame_final_start'))
+
+            if len(track_sequences) == 0:  # Sentinel
+                continue
             
             # Create new track TODO manage scene.tracks names
             track = Track(f"Track {channel_index}")
