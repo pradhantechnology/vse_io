@@ -112,7 +112,6 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         if Path(self.filepath).suffix == ".aaf":
             kwargs["use_empty_mob_ids"] = True
 
-
         # Export
         otio.adapters.write_to_file(timeline, self.filepath, **kwargs)
 
@@ -137,11 +136,14 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         created_sequences_count = 0
         for channel_index in range(1, 32):
-            track_sequences = sorted([s for s in sequences if s.channel == channel_index], key=attrgetter('frame_final_start'))
+            track_sequences = sorted(
+                [s for s in sequences if s.channel == channel_index],
+                key=attrgetter("frame_final_start"),
+            )
 
             if len(track_sequences) == 0:  # Sentinel
                 continue
-            
+
             # Create new track TODO manage scene.tracks names
             track = Track(f"Track {channel_index}")
             track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
@@ -212,12 +214,11 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                         image_filename = Path(first_image.filename)
 
                         # Determine zero padding
-                        zero_padding = len(
-                            re.search(
-                                f"\d+?(?=\{image_filename.suffix})",
-                                image_filename.name,
-                            )[0]
+                        ending_digits = re.search(
+                            f"\d+?(?=\{image_filename.suffix})",
+                            image_filename.name,
                         )
+                        zero_padding = len(ending_digits[0]) if ending_digits else 0
 
                         # Create clip
                         clip = Clip(seq.name)
