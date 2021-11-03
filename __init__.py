@@ -236,10 +236,11 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 # Set Time
                 # --------
                 # Set available range
-                clip.media_reference.available_range = TimeRange(
-                    RationalTime(0, seq_fps),
-                    RationalTime(seq.frame_duration, seq_fps),
-                )
+                if seq.type != "META":
+                    clip.media_reference.available_range = TimeRange(
+                        RationalTime(0, seq_fps),
+                        RationalTime(seq.frame_duration, seq_fps),
+                    )
 
                 # Set source range
                 clip.source_range = TimeRange(
