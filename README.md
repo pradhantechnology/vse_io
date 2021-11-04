@@ -58,7 +58,7 @@ First of all, you must install the `opentimelineio` module into Blender's python
 1. Open your Blender version folder
 1. Go to `2.93 > python > bin`
 1. In the URL bar, click and type `cmd`
-1. Run `python.exe -m pip install git+https://github.com/PixarAnimationStudios/OpenTimelineIO.git`
+1. Run `python.exe -m pip install opentimeline`
 
 #### Mac
 1. Right click on your Blender package
@@ -73,9 +73,6 @@ First of all, you must install the `opentimelineio` module into Blender's python
 1. Go to `2.93 > python > bin`
 1. Open a terminal to this directory
 1. Run `python3.7m -m pip install opentimelineio`
-
-#### OpenTimelineIO doesn't work
-Due to python incompatibilities between some OTIO and some Python's Blender versions under Blender 3.0 and OpenTimelineIO 0.14.0, you may want to `pip install opentimelineio==0.11.0`, which was the last fully pythonic version of OTIO. It lacks management of images sequences, but may still be used with movies.
 
 ### Installation
 Install it as an usual addon:
