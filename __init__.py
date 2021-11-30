@@ -24,7 +24,8 @@ bl_info = {
 from os.path import expandvars
 from pathlib import Path
 import re
-from typing import List, Union
+from typing import List, Union, Optional
+import importlib
 
 import opentimelineio as otio
 from opentimelineio.opentime import RationalTime, TimeRange
@@ -59,13 +60,52 @@ from .utils import (
     get_video_extensions,
 )
 
+from . import adapters
+from .adapters.abstracts import GenericAdapter
+
+# Global variables
 extensions = {
     "audio": get_audio_extensions(),
     "image": get_image_extensions(),
     "video": get_video_extensions(),
 }
 
+# This is a global variable that dynamically changes whenever user selects a different format.
+# The importlib module is used to dynamically import the right adapter module for the active format.
+# The variable will be assigned to the Adapter() class of the active adapter (e.G .adapters.xml_adapter)
+# If the format has no adapter yet, it will be None. Because all adapter classes have
+# the same interface we can always call e.G adapter.draw_export_options() without having to do 10 if checks.
+
+adapter: Optional[GenericAdapter] =  None # Note: Will be actually the Adapter() class of the active adapter module
+                                          # which inherits from GenericAdapter. Only annotated here for auto complete.
+
+def update_adapter(self: bpy.types.Operator, context: bpy.types.Context) -> None:
+    """
+    This function is a callback for when the user changes the editorial format in
+    the export or import menu. The idea is that whenever the format changes the adapter,
+    that is global scope, will be updated. All adapters have the same interface.
+    """
+    global adapter
+    module_name = self.filename_ext[1:] + "_adapter"
+
+    try:
+        importlib.invalidate_caches()
+
+        # Try to import adapter for selected file extension. Adapter follow naming convention
+        module = importlib.import_module(f"vse_io.adapters.{module_name}")
+
+    except ImportError:
+        # No adapter available for that format
+        adapter = None
+    else:
+        # Found adapter
+        # Instance adapter class
+        adapter = getattr(module, "Adapter")()
+
+
 # ============== Export ================
+
+
 class SEQUENCER_OT_export_editing(Operator, ExportHelper):
     """Export VSE editing to file using OpenTimelineIO"""
 
@@ -86,7 +126,15 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             for a in otio.adapters.suffixes_with_defined_adapters(write=True)
         ],
         default=".otio",
+        update=update_adapter
     )
+
+    def invoke(self, context, event):
+        # Make sure that on invoke we trigger updater adapter function.
+        # Otherwise last selected format might have an adapter but it's
+        # not loaded.
+        update_adapter(self, context)
+        return super().invoke(context, event)
 
     def execute(self, context):
         scene = context.scene
@@ -106,16 +154,40 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         # TODO use timeline.to_json_file() when 0.14.0 is supported everywhere
 
-        # Customize export for specific formats
+        # Customize export for specific formats.
         kwargs = {}
-        # AAF
-        if Path(self.filepath).suffix == ".aaf":
-            kwargs["use_empty_mob_ids"] = True
+
+        # Right now the adapter only comes in to play after the whole timeline is assembled already.
+        # That means if it should add specififc metadata for each clip the .add_metadata() will loop
+        # again.
+        if adapter:
+            # Append metadata
+            # Adapter will handle the different options that user can set for the export.
+            # If no options enabled timeline object will not be changed
+            timeline = adapter.add_export_metadata(context, timeline)
+
+            # Get adapters write options that work as **kwargs
+            # for otio.adapters.write_to_file
+            kwargs.update(adapter.get_write_options())
 
         # Export
         otio.adapters.write_to_file(timeline, self.filepath, **kwargs)
 
         return {"FINISHED"}
+
+    def draw(self, context: bpy.types.Context)  -> None:
+        global adapter
+
+        layout = self.layout
+
+        # Draw export format
+        row = layout.row()
+        row.prop(self, "filename_ext")
+
+        # If active format has an adapter
+        if adapter:
+            # Draw export options
+            adapter.draw_export_options(context, layout)
 
     def append_sequences_tree_into_stack(
         self,
@@ -582,8 +654,20 @@ class VSEIO_Track(bpy.types.PropertyGroup):
 
     name: bpy.props.StringProperty(name="Track Name")
 
+class VSEIO_addon_preferences(bpy.types.AddonPreferences):
+    """
+    During registering each adapter module will append it's own properties in the addon preferences.
+    That way we can display them in the UI, and their settings will be saved over sessions and are not bound
+    to a scene.
+    """
+    bl_idname = __package__
+    bl_description = (
+        "Addon preferences of vse_io. Contains options that can customize export / import ",
+        "for different formats")
+    adapters: bpy.props.PointerProperty(type=adapters.VSEIO_Adapter_Properties)
 
 classes = [
+    VSEIO_addon_preferences,
     SEQUENCER_OT_export_editing,
     SEQUENCER_OT_import_editing,
     VSEIO_Track,
@@ -592,6 +676,10 @@ classes = [
 
 def register():
 
+    # Register adapters
+    adapters.register()
+
+    # Register classes
     for cls in classes:
         bpy.utils.register_class(cls)
 
@@ -607,6 +695,9 @@ def register():
 
 
 def unregister():
+
+    # Unregister adapters
+    adapters.unregister()
 
     for cls in classes:
         bpy.utils.unregister_class(cls)
