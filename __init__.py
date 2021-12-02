@@ -76,8 +76,11 @@ extensions = {
 # If the format has no adapter yet, it will be None. Because all adapter classes have
 # the same interface we can always call e.G adapter.draw_export_options() without having to do 10 if checks.
 
-adapter: Optional[GenericAdapter] =  None # Note: Will be actually the Adapter() class of the active adapter module
-                                          # which inherits from GenericAdapter. Only annotated here for auto complete.
+adapter: Optional[
+    GenericAdapter
+] = None  # Note: Will be actually the Adapter() class of the active adapter module
+# which inherits from GenericAdapter. Only annotated here for auto complete.
+
 
 def update_adapter(self: bpy.types.Operator, context: bpy.types.Context) -> None:
     """
@@ -126,7 +129,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
             for a in otio.adapters.suffixes_with_defined_adapters(write=True)
         ],
         default=".otio",
-        update=update_adapter
+        update=update_adapter,
     )
 
     def invoke(self, context, event):
@@ -175,7 +178,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
         return {"FINISHED"}
 
-    def draw(self, context: bpy.types.Context)  -> None:
+    def draw(self, context: bpy.types.Context) -> None:
         global adapter
 
         layout = self.layout
@@ -366,6 +369,13 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     def execute(self, context):
         scene = context.scene
         sequence_editor = scene.sequence_editor
+
+        # Ensure sequence editor
+        if not scene.sequence_editor:
+            scene.sequence_editor_create()
+
+            # Update
+            sequence_editor = scene.sequence_editor
 
         # Read timeline file
         timeline = otio.adapters.read_from_file(self.filepath)
@@ -654,17 +664,21 @@ class VSEIO_Track(bpy.types.PropertyGroup):
 
     name: bpy.props.StringProperty(name="Track Name")
 
+
 class VSEIO_addon_preferences(bpy.types.AddonPreferences):
     """
     During registering each adapter module will append it's own properties in the addon preferences.
     That way we can display them in the UI, and their settings will be saved over sessions and are not bound
     to a scene.
     """
+
     bl_idname = __package__
     bl_description = (
         "Addon preferences of vse_io. Contains options that can customize export / import ",
-        "for different formats")
+        "for different formats",
+    )
     adapters: bpy.props.PointerProperty(type=adapters.VSEIO_Adapter_Properties)
+
 
 classes = [
     VSEIO_addon_preferences,

@@ -3,9 +3,10 @@ import bpy
 
 from .abstracts import VSEIO_Generic_Properties, GenericAdapter
 
+
 class VSEIO_AAF_Properties(VSEIO_Generic_Properties):
 
-    """"
+    """
     Propertygroup that represents the options that can be set for this adapter.
     Will be registered under addon_preferences.adapters.aaf.
     """
@@ -14,15 +15,18 @@ class VSEIO_AAF_Properties(VSEIO_Generic_Properties):
     export_use_empty_mob_ids: bpy.props.BoolProperty(
         name="Use Empty Mob Ids",
         description="Let OTIO create dummy MobIDS. Media will be offline in target software and needs to be relinked.",
-        get=lambda self: True, # We always need that option, make it uneditable but show in UI for transparency
-        )
+        get=lambda self: True,  # We always need that option, make it uneditable but show in UI for transparency
+    )
+
 
 class Adapter(GenericAdapter):
 
     name: str = "AAFAdapter"
 
     @classmethod
-    def draw_export_options(cls, context: bpy.types.Context, layout: bpy.types.UILayout) -> None:
+    def draw_export_options(
+        cls, context: bpy.types.Context, layout: bpy.types.UILayout
+    ) -> None:
         """
         Draws the export options defined in the property group of this adapter that
         can modify the export.
@@ -48,7 +52,6 @@ class Adapter(GenericAdapter):
         addon_prefs = cls.get_addon_prefs()
         return {"use_empty_mob_ids": addon_prefs.adapters.aaf.export_use_empty_mob_ids}
 
-
     @classmethod
     def get_import_options(cls) -> Dict[str, Any]:
         """
@@ -60,16 +63,14 @@ class Adapter(GenericAdapter):
 
 # ----------------REGISTER--------------
 
-classes = [
-    VSEIO_AAF_Properties
-]
+classes = [VSEIO_AAF_Properties]
+
 
 def register():
     for cls in classes:
         bpy.utils.register_class(cls)
 
+
 def unregister():
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
-
-

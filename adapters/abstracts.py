@@ -4,9 +4,10 @@ from opentimelineio.schema import Timeline
 
 import bpy
 
+
 class VSEIO_Generic_Properties(bpy.types.PropertyGroup):
 
-    """"
+    """
     Propertygroup that represents the options that can be set for this adapter.
     Will be registered under addon_preferences.adapters.XX.
     """
@@ -21,7 +22,6 @@ class VSEIO_Generic_Properties(bpy.types.PropertyGroup):
                     d[key] = getattr(self, key)
         return d
 
-
     def get_import_options(self) -> Dict[str, Any]:
         # Returning self.__dict__ does not work, as it only picks up class properties
         # when they changed their default value. We need to take route via .bl_rna.
@@ -33,21 +33,22 @@ class VSEIO_Generic_Properties(bpy.types.PropertyGroup):
         return d
 
 
-
-class GenericAdapter():
+class GenericAdapter:
 
     name: str = "GenericAdapter"
 
-    #---------UTILS---------------------
+    # ---------UTILS---------------------
 
     @classmethod
     def get_addon_prefs(cls) -> bpy.types.AddonPreferences:
         return bpy.context.preferences.addons["vse_io"].preferences
 
-    #---------PUBLIC INTERFACE-----------
+    # ---------PUBLIC INTERFACE-----------
 
     @classmethod
-    def draw_export_options(cls, context: bpy.types.Context, layout: bpy.types.UILayout) -> None:
+    def draw_export_options(
+        cls, context: bpy.types.Context, layout: bpy.types.UILayout
+    ) -> None:
         """
         Draws the export options defined in the property group of this adapter that
         can modify the export.
@@ -75,9 +76,10 @@ class GenericAdapter():
         """
         return {}
 
-
     @classmethod
-    def add_export_metadata(cls, context: bpy.types.Context, timeline: Timeline) -> Timeline:
+    def add_export_metadata(
+        cls, context: bpy.types.Context, timeline: Timeline
+    ) -> Timeline:
         """
         Adds metadata to timeline object and children depending on the options that are set for export.
         """
