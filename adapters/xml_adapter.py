@@ -6,17 +6,19 @@ import bpy
 
 from .abstracts import VSEIO_Generic_Properties, GenericAdapter
 
+
 class VSEIO_XML_Properties(VSEIO_Generic_Properties):
 
-    """"
+    """
     Propertygroup that represents the options that can be set for this adapter.
     Will be registered under addon_preferences.adapters.xml.
     """
 
     export_timeline_metadata: bpy.props.BoolProperty(
         name="Timeline Metadata",
-        description="Will append metadata (resolution, framerate) to timeline"
-        )
+        description="Will append metadata (resolution, framerate) to timeline",
+    )
+
 
 timeline_metadata_base = {
     "fcp_xml": {
@@ -36,12 +38,15 @@ timeline_metadata_base = {
     }
 }
 
+
 class Adapter(GenericAdapter):
 
     name: str = "XMLAdapter"
 
     @classmethod
-    def draw_export_options(cls, context: bpy.types.Context, layout: bpy.types.UILayout) -> None:
+    def draw_export_options(
+        cls, context: bpy.types.Context, layout: bpy.types.UILayout
+    ) -> None:
         """
         Draws the export options defined in the property group of this adapter that
         can modify the export.
@@ -66,7 +71,6 @@ class Adapter(GenericAdapter):
         """
         return {}
 
-
     @classmethod
     def get_import_options(cls) -> Dict[str, Any]:
         """
@@ -76,7 +80,9 @@ class Adapter(GenericAdapter):
         return addon_prefs.adapters.xml.get_import_options()
 
     @classmethod
-    def add_export_metadata(cls, context: bpy.types.Context, timeline: Timeline) -> Timeline:
+    def add_export_metadata(
+        cls, context: bpy.types.Context, timeline: Timeline
+    ) -> Timeline:
         """
         Adds metadata to timeline object and children depending on the options that are set for export.
         """
@@ -89,26 +95,33 @@ class Adapter(GenericAdapter):
         return timeline
 
     @classmethod
-    def _add_metadata_to_timeline(cls, context: bpy.types.Context, timeline: Timeline) -> Timeline:
+    def _add_metadata_to_timeline(
+        cls, context: bpy.types.Context, timeline: Timeline
+    ) -> Timeline:
         timeline.metadata.update(timeline_metadata_base)
-        timeline.metadata["fcp_xml"]["media"]["video"]["format"]["samplecharacteristics"]["height"] = context.scene.render.resolution_y
-        timeline.metadata["fcp_xml"]["media"]["video"]["format"]["samplecharacteristics"]["width"] = context.scene.render.resolution_x
-        timeline.metadata["fcp_xml"]["media"]["video"]["format"]["samplecharacteristics"]["rate"]["timebase"] = context.scene.render.fps
+        timeline.metadata["fcp_xml"]["media"]["video"]["format"][
+            "samplecharacteristics"
+        ]["height"] = context.scene.render.resolution_y
+        timeline.metadata["fcp_xml"]["media"]["video"]["format"][
+            "samplecharacteristics"
+        ]["width"] = context.scene.render.resolution_x
+        timeline.metadata["fcp_xml"]["media"]["video"]["format"][
+            "samplecharacteristics"
+        ]["rate"]["timebase"] = context.scene.render.fps
         timeline.metadata["fcp_xml"]["rate"]["timebase"] = context.scene.render.fps
         return timeline
 
 
 # ----------------REGISTER--------------
 
-classes = [
-    VSEIO_XML_Properties
-]
+classes = [VSEIO_XML_Properties]
+
 
 def register() -> None:
     for cls in classes:
         bpy.utils.register_class(cls)
 
+
 def unregister() -> None:
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
-

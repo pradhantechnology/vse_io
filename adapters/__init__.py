@@ -1,15 +1,16 @@
 import bpy
 from . import xml_adapter, aaf_adapter
 
+
 class VSEIO_Adapter_Properties(bpy.types.PropertyGroup):
     xml: bpy.props.PointerProperty(type=xml_adapter.VSEIO_XML_Properties)
     aaf: bpy.props.PointerProperty(type=aaf_adapter.VSEIO_AAF_Properties)
 
+
 # ----------------REGISTER--------------
 
-classes = [
-    VSEIO_Adapter_Properties
-]
+classes = [VSEIO_Adapter_Properties]
+
 
 def register() -> None:
 
@@ -20,6 +21,7 @@ def register() -> None:
     # Register main adapter property group
     for cls in classes:
         bpy.utils.register_class(cls)
+
 
 def unregister() -> None:
 
