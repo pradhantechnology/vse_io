@@ -33,16 +33,11 @@ from opentimelineio.schema import (
     Clip,
     ExternalReference,
     Gap,
+    ImageSequenceReference,
     Stack,
     Timeline,
     Track,
 )
-
-handles_images_sequences = int(otio.__version__.split(".")[1]) > 11
-if handles_images_sequences:
-    from opentimelineio.schema import (
-        ImageSequenceReference,
-    )
 
 import bpy
 from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
@@ -277,13 +272,6 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                         seq_fps = scene_fps
 
                     else:  # Image sequence
-                        if not handles_images_sequences:
-                            self.report(
-                                {"ERROR"},
-                                "Installed version of OpenTimelineIO doesn't handle image sequences. Please upgrade it.",
-                            )
-                            return
-
                         first_image = elements[0]
                         image_seq_dir = Path(seq.directory)
                         image_filename = Path(first_image.filename)
@@ -516,7 +504,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         media_reference = clip.media_reference
 
         # Image sequence
-        if handles_images_sequences and type(media_reference) is ImageSequenceReference:
+        if type(media_reference) is ImageSequenceReference:
             sequence_directory = Path(expandvars(media_reference.target_url_base))
 
             # Get image files
