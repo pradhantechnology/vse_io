@@ -445,6 +445,15 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = [meta]
 
             elif type(child) is Track:  # Build Track
+                # Sentinel for Track into Track, remove when solved: https://github.com/PixarAnimationStudios/OpenTimelineIO/issues/1171
+                if isinstance(composable, Track):
+                    self.report(
+                        {"WARNING"},
+                        f"'Track' is nested directly into another 'Track', this may lead to unexpected behaviour. Insert a 'Stack' as parent of:\n"
+                        f"{child}",
+                    )
+                    continue
+
                 sequences = self.build_composable(
                     sequences_stack,
                     child,
