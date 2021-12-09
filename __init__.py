@@ -21,6 +21,7 @@ bl_info = {
     "warning": "",
     "category": "Import-Export",
 }
+import os
 from os.path import expandvars
 from pathlib import Path
 import re
@@ -100,6 +101,44 @@ def update_adapter(self: bpy.types.Operator, context: bpy.types.Context) -> None
         # Instance adapter class
         adapter = getattr(module, "Adapter")()
 
+def convert_path(input_path: Union[Path, str], output_path: Union[Path, str]) -> Path:
+    """
+    Converts input path according to the export settings and remaps relative paths to
+    not have leading Blender //.
+    :param input_path: Path to convert
+    :param output_path: Output Path of exported editorial format (to remap paths relative to target)
+
+    :returns: Path converted according to export settings
+    """
+    input_path = Path(input_path)
+    output_path = Path(output_path)
+    addon_prefs = bpy.context.preferences.addons["vse_io"].preferences
+
+    # If no path remapping should be done, make sure relative paths don't start with
+    # Blender double slash //
+    if addon_prefs.path_remapping == "NONE":
+        if input_path.as_posix().startswith("//"):
+            input_path = Path(input_path.as_posix()[2:])
+
+    # If absolute path option is enabled
+    elif addon_prefs.path_remapping == "ABSOLUTE":
+        # We have to use os.path.abspath as well, otherwise we can end up with this:
+        # /my/abs/../path
+        input_path = Path(os.path.abspath(bpy.path.abspath(input_path.as_posix())))
+
+    # If relative path option is enabled
+    elif addon_prefs.path_remapping == "RELATIVE_TO_TARGET":
+        input_path = Path(os.path.abspath(bpy.path.abspath(input_path.as_posix())))
+
+        # Check if paths have commonpaths, if so built relative path
+        if os.path.commonpath([output_path.as_posix(), input_path.as_posix()]) not in ["", "/"]:
+            # For some reason path.relative_to() has troubles if path is not a full subpath of output_path
+            input_path = Path(os.path.relpath(input_path.as_posix(), output_path.parent.as_posix()))
+
+        # Path is not a subpath of output path.
+        # In this case leave it absolute
+
+    return input_path
 
 # ============== Export ================
 
@@ -175,12 +214,16 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
     def draw(self, context: bpy.types.Context) -> None:
         global adapter
-
+        addon_prefs = context.preferences.addons["vse_io"].preferences
         layout = self.layout
 
         # Draw export format
         row = layout.row()
         row.prop(self, "filename_ext")
+
+        # Draw path options
+        row = layout.row()
+        row.prop(addon_prefs, "path_remapping")
 
         # If active format has an adapter
         if adapter:
@@ -246,49 +289,48 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
                 elif seq.type == "MOVIE":
                     clip = Clip(seq.name)
-                    clip.media_reference = ExternalReference(seq.filepath)
+                    filepath = convert_path(seq.filepath, self.filepath)
+                    clip.media_reference = ExternalReference(filepath.as_posix())
 
                     # Set time
                     seq_fps = seq.fps
 
                 elif seq.type == "SOUND":
                     clip = Clip(seq.name)
-                    clip.media_reference = ExternalReference(seq.sound.filepath)
+                    filepath = convert_path(seq.sound.filepath, self.filepath)
+                    clip.media_reference = ExternalReference(filepath.as_posix())
 
                     # Set time
                     seq_fps = scene_fps
 
                 elif seq.type == "IMAGE":
                     elements = seq.elements
+                    image = elements[0]
+                    filepath = convert_path(Path(seq.directory, image.filename), self.filepath)
+
                     if len(elements) == 1:  # Single image
-                        image = elements[0]
-                        image_path = Path(seq.directory, image.filename)
 
                         # Create clip
                         clip = Clip(seq.name)
-                        clip.media_reference = ExternalReference(image_path.as_posix())
+                        clip.media_reference = ExternalReference(filepath.as_posix())
 
                         # Set time
                         seq_fps = scene_fps
 
                     else:  # Image sequence
-                        first_image = elements[0]
-                        image_seq_dir = Path(seq.directory)
-                        image_filename = Path(first_image.filename)
-
                         # Determine zero padding
                         ending_digits = re.search(
-                            f"\d+?(?=\{image_filename.suffix})",
-                            image_filename.name,
+                            f"\d+?(?=\{filepath.suffix})",
+                            filepath.name,
                         )
                         zero_padding = len(ending_digits[0]) if ending_digits else 0
 
                         # Create clip
                         clip = Clip(seq.name)
                         clip.media_reference = ImageSequenceReference(
-                            name_suffix=image_filename.suffix,
+                            name_suffix=filepath.suffix,
                             frame_zero_padding=zero_padding,
-                            target_url_base=image_seq_dir.as_posix(),
+                            target_url_base=filepath.parent.as_posix(),
                         )
 
                         # Set time
@@ -679,7 +721,15 @@ class VSEIO_addon_preferences(bpy.types.AddonPreferences):
         "for different formats",
     )
     adapters: bpy.props.PointerProperty(type=adapters.VSEIO_Adapter_Properties)
-
+    path_remapping: bpy.props.EnumProperty(
+        name="Path Remapping",
+        items=[
+            ("ABSOLUTE", "Absolute", "Convert all paths to absolute"),
+            ("RELATIVE_TO_TARGET", "Relative to Target Directory", "Convert all paths to be relative to target directory"),
+            ("NONE", "None", "Leave paths as is"),
+        ],
+        default="NONE"
+    )
 
 classes = [
     VSEIO_addon_preferences,
