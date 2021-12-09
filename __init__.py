@@ -410,18 +410,12 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         created_sequences = []
         created_sequences_count = 0
 
-        # Set channel offset
-        channel_offset = 0
-
         for child in composable.each_child(shallow_search=True):
             # Set frame start
             child_range_in_parent = child.range_in_parent()
             frame_start = frame_offset + otio.opentime.to_frames(
                 child_range_in_parent.start_time
             )
-
-            # Set channel
-            channel_index = channel_index + channel_offset
 
             if type(child) is Stack:  # Build Stack
                 meta = sequences_stack.new_meta(
@@ -434,7 +428,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     meta.sequences,
                     child,
-                    channel_index=channel_index,
+                    channel_index=0,
                     frame_offset=frame_start,
                 )
 
@@ -461,7 +455,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                     frame_offset=frame_start,
                 )
 
-                channel_offset += 1
+                # Increment channel
+                channel_index += 1
             elif type(child) is Clip:  # Build Clip
                 sequences = [
                     self.build_clip(
