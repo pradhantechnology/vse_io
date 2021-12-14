@@ -101,6 +101,7 @@ def update_adapter(self: bpy.types.Operator, context: bpy.types.Context) -> None
         # Instance adapter class
         adapter = getattr(module, "Adapter")()
 
+
 def convert_path(input_path: Union[Path, str], output_path: Union[Path, str]) -> Path:
     """
     Converts input path according to the export settings and remaps relative paths to
@@ -131,14 +132,20 @@ def convert_path(input_path: Union[Path, str], output_path: Union[Path, str]) ->
         input_path = Path(os.path.abspath(bpy.path.abspath(input_path.as_posix())))
 
         # Check if paths have commonpaths, if so built relative path
-        if os.path.commonpath([output_path.as_posix(), input_path.as_posix()]) not in ["", "/"]:
+        if os.path.commonpath([output_path.as_posix(), input_path.as_posix()]) not in [
+            "",
+            "/",
+        ]:
             # For some reason path.relative_to() has troubles if path is not a full subpath of output_path
-            input_path = Path(os.path.relpath(input_path.as_posix(), output_path.parent.as_posix()))
+            input_path = Path(
+                os.path.relpath(input_path.as_posix(), output_path.parent.as_posix())
+            )
 
         # Path is not a subpath of output path.
         # In this case leave it absolute
 
     return input_path
+
 
 # ============== Export ================
 
@@ -306,7 +313,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 elif seq.type == "IMAGE":
                     elements = seq.elements
                     image = elements[0]
-                    filepath = convert_path(Path(seq.directory, image.filename), self.filepath)
+                    filepath = convert_path(
+                        Path(seq.directory, image.filename), self.filepath
+                    )
 
                     if len(elements) == 1:  # Single image
 
@@ -548,10 +557,17 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         :return: Created sequence
         """
         media_reference = clip.media_reference
+        source_editing_file_dir = Path(self.filepath).parent
 
         # Image sequence
         if type(media_reference) is ImageSequenceReference:
             sequence_directory = Path(expandvars(media_reference.target_url_base))
+
+            # Check for relative path
+            if not sequence_directory.is_absolute():
+                sequence_directory = source_editing_file_dir.joinpath(
+                    sequence_directory
+                ).resolve()
 
             # Get image files
             image_files = sorted(
@@ -609,6 +625,10 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 return
 
             media_path = Path(expandvars(media_reference.target_url))
+
+            # Check for relative path
+            if not media_path.is_absolute():
+                media_path = source_editing_file_dir.joinpath(media_path).resolve()
 
             # Is it defined to be a sound or actually a sound file
             if kind == "Audio" or media_path.suffix.lower() in extensions["audio"]:
@@ -725,11 +745,16 @@ class VSEIO_addon_preferences(bpy.types.AddonPreferences):
         name="Path Remapping",
         items=[
             ("ABSOLUTE", "Absolute", "Convert all paths to absolute"),
-            ("RELATIVE_TO_TARGET", "Relative to Target Directory", "Convert all paths to be relative to target directory"),
+            (
+                "RELATIVE_TO_TARGET",
+                "Relative to Target Directory",
+                "Convert all paths to be relative to target directory",
+            ),
             ("NONE", "None", "Leave paths as is"),
         ],
-        default="NONE"
+        default="NONE",
     )
+
 
 classes = [
     VSEIO_addon_preferences,
