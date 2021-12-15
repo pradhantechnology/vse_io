@@ -52,6 +52,7 @@ from operator import attrgetter
 
 from .utils import (
     get_audio_extensions,
+    get_available_adapters_items,
     get_image_extensions,
     get_video_extensions,
 )
@@ -165,10 +166,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
     filename_ext: EnumProperty(  # TODO waiting for this https://developer.blender.org/T85688
         name="Timeline format",
         description="Choose timeline format",
-        items=[
-            (f".{a}", a, a)
-            for a in otio.adapters.suffixes_with_defined_adapters(write=True)
-        ],
+        items=get_available_adapters_items(write=True),
         default=".otio",
         update=update_adapter,
     )
