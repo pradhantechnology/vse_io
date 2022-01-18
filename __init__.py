@@ -16,7 +16,7 @@ bl_info = {
     "author": "Félix David",
     "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
     "blender": (2, 93, 0),
-    "version": (0, 2, 6),
+    "version": (0, 2, 7),
     "location": "File > Import-Export",
     "warning": "",
     "category": "Import-Export",
@@ -477,7 +477,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 sequences = self.build_composable(
                     meta.sequences,
                     child,
-                    channel_index=0,
                     frame_offset=frame_start,
                 )
 
