@@ -58,7 +58,7 @@ First of all, you must install the `opentimelineio` module into Blender's python
 1. Open your Blender version folder
 1. Go to `2.93 > python > bin`
 1. In the URL bar, click and type `cmd`
-1. Run `python.exe -m pip install opentimeline`
+1. Run `python.exe -m pip install opentimelineio`
 
 #### Mac
 1. Right click on your Blender package
