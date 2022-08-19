@@ -77,6 +77,7 @@ First of all, you must install the `opentimelineio` module into Blender's python
 ### Installation
 Install it as an usual addon:
 1. Download the code as a `zip`
+1. Make sure the `zip` is called `vse_io.zip`.
 1. Open Blender
 1. Open the `Preferences`
 1. Go to `Add-ons`
