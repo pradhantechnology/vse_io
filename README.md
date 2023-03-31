@@ -7,6 +7,8 @@
 
 This addon imports and exports editing files into Blender's Sequencer using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
 
+:warning: **Works only from [Blender 3.3](https://builder.blender.org/download/).**
+
 ### Supported formats
 - Read: ale, fcpxml, edl, xml, m3u8, otiod, otio, mb, aaf, ma, kdenlive, xges, otioz
 - Write: ale, rv, fcpxml, edl, xml, m3u8, otiod, otio, mb, aaf, ma, kdenlive, xges, otioz
@@ -47,8 +49,6 @@ graph LR;
     style B fill:#0000,stroke:#0000
     linkStyle default interpolate basis
 ```
-
-**Works only from [Blender 2.93](https://builder.blender.org/download/).**
 
 ## How to
 First of all, you must install the `opentimelineio` module into Blender's python.
