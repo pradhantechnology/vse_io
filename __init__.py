@@ -678,7 +678,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
             # Set offset
             sequence.frame_offset_start = frame_offset_start
-            sequence.update()  # TODO this dirty and shouldn't exists but is due to Blender
 
             # Put back frame start in timeline
             sequence.frame_start = sequence_frame_start - frame_offset_start
@@ -686,7 +685,6 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         # Duration
         duration = otio.opentime.to_frames(trimmed_range.duration)
         # Test for optimize, don't modify VSE when not needed
-        sequence.update()
         if sequence.frame_final_duration != duration:
             sequence.frame_final_duration = duration
 
