@@ -11,16 +11,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
-bl_info = {
-    "name": "VSE IO",
-    "author": "Félix David",
-    "description": "Import and export editing files into Blender's Sequencer using the OpenTimelineIO python module.",
-    "blender": (2, 93, 0),
-    "version": (0, 2, 7),
-    "location": "File > Import-Export",
-    "warning": "",
-    "category": "Import-Export",
-}
+
 import os
 from os.path import expandvars
 from pathlib import Path
@@ -114,7 +105,7 @@ def convert_path(input_path: Union[Path, str], output_path: Union[Path, str]) ->
     """
     input_path = Path(input_path)
     output_path = Path(output_path)
-    addon_prefs = bpy.context.preferences.addons["vse_io"].preferences
+    addon_prefs = bpy.context.preferences.addons[__package__].preferences
 
     # If no path remapping should be done, make sure relative paths don't start with
     # Blender double slash //
@@ -219,7 +210,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
 
     def draw(self, context: bpy.types.Context) -> None:
         global adapter
-        addon_prefs = context.preferences.addons["vse_io"].preferences
+        addon_prefs = context.preferences.addons[__package__].preferences
         layout = self.layout
 
         # Draw export format

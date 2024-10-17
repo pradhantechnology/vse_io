@@ -41,7 +41,7 @@ class GenericAdapter:
 
     @classmethod
     def get_addon_prefs(cls) -> bpy.types.AddonPreferences:
-        return bpy.context.preferences.addons["vse_io"].preferences
+        return bpy.context.preferences.addons[__package__].preferences
 
     # ---------PUBLIC INTERFACE-----------
 

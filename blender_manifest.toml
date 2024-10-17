@@ -1,0 +1,31 @@
+schema_version = "1.0.0"
+
+id = "opentimelineio"
+version = "0.2.7"
+name = "OpenTimelineIO"
+tagline = "Import and export VSE sequences using OpenTimelineIO"
+maintainer = "Félix David <felixg.david@gmail.com>"
+type = "add-on"
+
+website = "https://gitlab.com/superprod/stax_suite/vse_io"
+
+tags = ["Sequencer"]
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+copyright = [
+  "2021-2024 Félix David",
+]
+
+platforms = ["windows-x64", "macos-arm64", "linux-x64"]
+
+wheels = [
+   "./wheels/OpenTimelineIO-0.17.0-cp311-cp311-macosx_11_0_arm64.whl",
+   "./wheels/OpenTimelineIO-0.17.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+   "./wheels/OpenTimelineIO-0.17.0-cp312-cp312-win_amd64.whl",
+]
+
