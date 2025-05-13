@@ -32,7 +32,12 @@ from opentimelineio.schema import (
 )
 
 import bpy
-from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
+# from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
+from bpy.types import Operator, MovieStrip, SoundStrip, MetaStrip
+
+MovieSequence = MovieStrip
+SoundSequence = SoundStrip
+MetaSequence = MetaStrip
 
 # ImportHelper is a helper class, defines filename and
 # invoke() function which calls the file selector.
@@ -450,7 +455,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         created_sequences = []
         created_sequences_count = 0
 
-        for child in composable.each_child(shallow_search=True):
+        for child in composable:
             # Set frame start
             child_range_in_parent = child.range_in_parent()
             frame_start = frame_offset + otio.opentime.to_frames(
@@ -524,7 +529,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
 
     def build_clip(
         self,
-        sequences_stack: bpy.types.SequencesMeta,
+        sequences_stack: bpy.types.StripsMeta,
         clip: Clip,
         kind: str,
         channel_index=1,
