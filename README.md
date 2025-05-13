@@ -7,7 +7,7 @@
 
 This addon imports and exports editing files into Blender's Sequencer using the [OpenTimelineIO](https://opentimelineio.readthedocs.io/en/latest/index.html) python module.
 
-:warning: **Works only from [Blender 3.3](https://builder.blender.org/download/).**
+:warning: **Works only from [Blender 4.2](https://builder.blender.org/download/).**
 
 ### Supported formats
 - Read: ale, fcpxml, edl, xml, m3u8, otiod, otio, mb, aaf, ma, kdenlive, xges, otioz
@@ -56,21 +56,21 @@ First of all, you must install the `opentimelineio` module into Blender's python
 ### Setup
 #### Win
 1. Open your Blender version folder
-1. Go to `2.93 > python > bin`
+1. Go to `4.2 > python > bin`
 1. In the URL bar, click and type `cmd`
 1. Run `python.exe -m pip install opentimelineio`
 
 #### Mac
 1. Right click on your Blender package
 1. "Show Package Contents"
-1. Go to `Ressources > 2.93 > python`
+1. Go to `Ressources > 4.2 > python`
 1. Right click on `bin` folder
 1. Open terminal window to the folder
 1. Run `python3.7m -m pip install opentimelineio`
 
 #### Linux
 1. Open your Blender version folder
-1. Go to `2.93 > python > bin`
+1. Go to `4.2 > python > bin`
 1. Open a terminal to this directory
 1. Run `python3.7m -m pip install opentimelineio`
 
