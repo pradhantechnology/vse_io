@@ -221,6 +221,15 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         row = layout.row()
         row.prop(addon_prefs, "path_remapping")
 
+        # Draw tracks naming options
+        row = layout.row()
+        row.prop(addon_prefs, "tracks_naming")
+
+        # Draw tracks prefix if "Channel index" is chosen
+        if addon_prefs["tracks_naming"] == 1:
+            row = layout.row()
+            row.prop(addon_prefs, "tracks_prefix")
+
         # If active format has an adapter
         if adapter:
             # Draw export options
@@ -242,6 +251,9 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         """
         scene = bpy.context.scene
         scene_fps = scene.render.fps / scene.render.fps_base
+        channels = scene.sequence_editor.channels
+
+        addon_prefs = bpy.context.preferences.addons[__package__].preferences
 
         created_sequences_count = 0
         for channel_index in range(1, 32):
@@ -254,7 +266,11 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 continue
 
             # Create new track TODO manage scene.tracks names
-            track = Track(f"Track {channel_index}")
+            if addon_prefs["tracks_naming"] == 0:
+                track = Track(channels[channel_index].name)
+            else:
+                track = Track(addon_prefs["tracks_prefix"] + str(channel_index))
+
             track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
 
             main_stack.append(track)
@@ -740,6 +756,25 @@ class VSEIO_addon_preferences(bpy.types.AddonPreferences):
         ],
         default="NONE",
     )
+    tracks_naming: bpy.props.EnumProperty(
+        name="Tracks naming",
+        items=[
+            ("CHANNEL_NAME", "Channel name", "Use channel name for the tracks"),
+            ("CHANNEL_INDEX", "Channel index", "Uses channel index and custom prefix to name the tracks"),
+        ],
+        default="CHANNEL_NAME",
+    )
+    tracks_prefix: bpy.props.StringProperty(
+        name="Prefix",
+        description="Tracks name prefix preceding the Channel index",
+        default="Track ",
+    )
+
+    def draw(self, context):
+        layout = self.layout
+        layout.prop(self, "path_remapping")
+        layout.prop(self, "tracks_naming")
+        layout.prop(self, "tracks_prefix")
 
 
 classes = [
