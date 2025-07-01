@@ -450,7 +450,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         created_sequences = []
         created_sequences_count = 0
 
-        for child in composable.each_child(shallow_search=True):
+        for child in composable.find_children(shallow_search=True):
             # Set frame start
             child_range_in_parent = child.range_in_parent()
             frame_start = frame_offset + otio.opentime.to_frames(
