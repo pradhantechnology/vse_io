@@ -55,7 +55,7 @@ First of all, you must install the `opentimelineio` module into Blender's python
 
 ### Setup
 #### Win
-Due to a current [issue](https://projects.blender.org/blender/blender/issues/132066) Blender 4.2 for Windows can only support OpenTimelineIO version **0.16.0**.
+:warning: Due to a current [issue](https://projects.blender.org/blender/blender/issues/132066) Blender 4.2 for Windows can only support OpenTimelineIO version **0.16.0**.
 1. Open your Blender version folder
 1. Go to `4.2 > python > bin`
 1. In the URL bar, click and type `cmd`
