@@ -221,6 +221,15 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         row = layout.row()
         row.prop(addon_prefs, "path_remapping")
 
+        # Draw tracks naming options
+        row = layout.row()
+        row.prop(addon_prefs, "tracks_naming")
+
+        # Draw tracks prefix if "Channel index" is chosen
+        if addon_prefs["tracks_naming"] == 1:
+            row = layout.row()
+            row.prop(addon_prefs, "tracks_prefix")
+
         # If active format has an adapter
         if adapter:
             # Draw export options
