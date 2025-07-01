@@ -426,10 +426,12 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 channel_index=i,
             )
 
+            track_name = track.name or f"Track {i}"
+
             # Add track
-            scene.tracks.add().name = track.name or f"Track {i}"
+            scene.tracks.add().name = track_name
             # Rename channels to tracks names
-            channels[i].name = track.name
+            channels[i].name = track_name
 
         return {"FINISHED"}
 
