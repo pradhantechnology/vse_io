@@ -740,6 +740,25 @@ class VSEIO_addon_preferences(bpy.types.AddonPreferences):
         ],
         default="NONE",
     )
+    tracks_naming: bpy.props.EnumProperty(
+        name="Tracks naming",
+        items=[
+            ("CHANNEL_NAME", "Channel name", "Use channel name for the tracks"),
+            ("CHANNEL_INDEX", "Channel index", "Uses channel index and custom prefix to name the tracks"),
+        ],
+        default="CHANNEL_NAME",
+    )
+    tracks_prefix: bpy.props.StringProperty(
+        name="Prefix",
+        description="Tracks name prefix preceding the Channel index",
+        default="Track ",
+    )
+
+    def draw(self, context):
+        layout = self.layout
+        layout.prop(self, "path_remapping")
+        layout.prop(self, "tracks_naming")
+        layout.prop(self, "tracks_prefix")
 
 
 classes = [
