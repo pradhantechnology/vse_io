@@ -397,6 +397,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     def execute(self, context):
         scene = context.scene
         sequence_editor = scene.sequence_editor
+        channels = sequence_editor.channels
 
         # Ensure sequence editor
         if not scene.sequence_editor:
@@ -425,8 +426,12 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 channel_index=i,
             )
 
+            track_name = track.name or f"Track {i}"
+
             # Add track
-            scene.tracks.add().name = track.name or f"Track {i}"
+            scene.tracks.add().name = track_name
+            # Rename channels to tracks names
+            channels[i].name = track_name
 
         return {"FINISHED"}
 
