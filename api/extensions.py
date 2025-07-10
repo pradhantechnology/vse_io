@@ -1,7 +1,7 @@
 def get_audio_extensions() -> frozenset:
     """Get all file extensions that should be considered as audio.
 
-    Extracted from Blender source code at https://developer.blender.org/diffusion/B/browse/master/source/blender/imbuf/intern/util.c%2495
+    Extracted from Blender source code at https://projects.blender.org/blender/blender/-/blob/main/source/blender/imbuf/intern/util.c#L95
     """
     return frozenset(
         [

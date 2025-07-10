@@ -21,13 +21,12 @@ from opentimelineio.opentime import RationalTime, TimeRange
 from .extensions import extensions
 
 
-def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path) -> bool:
+def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     """Synchronous timeline building.
 
     :param scene: Blender scene
     :param timeline: OpenTimelineIO Timeline object
     :param ref_dir: Reference directory for resolving relative paths
-    :return: True if successful, False otherwise
     """
     sequence_editor = scene.sequence_editor
 
@@ -201,14 +200,15 @@ def build_clip(
         frame = media_reference.start_frame + 1
         for image in image_files[1:]:
             # Get current image number
-            current_file_number = int(
-                re.search(
-                    f"(?<={media_reference.name_prefix})(\d+?)(?={media_reference.name_suffix})",
-                    image.name,
-                )[0]
+            match = re.search(
+                f"(?<={media_reference.name_prefix})(\\d+?)(?={media_reference.name_suffix})",
+                image.name,
             )
+            if not match:
+                print(f"Warning: Could not extract frame number from {image.name}")
+                continue
 
-            # Add missing frames
+            current_file_number = int(match[0])
             while frame < current_file_number:
                 missing_image_name = "".join(
                     [

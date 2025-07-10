@@ -46,7 +46,8 @@ from .api import (
     get_available_adapters_items,
     build_timeline,
     build_clip,
-    set_attributes
+    build_composable,
+    set_attributes,
 )
 
 from . import adapters

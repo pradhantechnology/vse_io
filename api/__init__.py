@@ -19,13 +19,14 @@ from opentimelineio.schema import (
 from opentimelineio.opentime import RationalTime, TimeRange
 
 
-from .timeline import build_timeline, build_clip, set_attributes
+from .timeline import build_timeline, build_clip, set_attributes, build_composable
 
 
 __all__ = [
     "build_timeline",
     "build_clip",
     "set_attributes",
+    "build_composable",
 ]
 
 
