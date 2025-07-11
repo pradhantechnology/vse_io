@@ -12,13 +12,12 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
+import functools
+import importlib
 import os
-from os.path import expandvars
 from pathlib import Path
 import re
 from typing import List, Union, Optional
-import importlib
-import functools
 
 import opentimelineio as otio
 from opentimelineio.opentime import RationalTime, TimeRange
@@ -47,7 +46,6 @@ from .api import (
     build_timeline,
     build_clip,
     build_composable,
-    set_attributes,
 )
 
 from . import adapters
@@ -507,7 +505,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
         if addon_prefs.progressive_building:
             # Reset global variables
             current_track_index, current_child_index = 0, 0
-            
+
             # Start progressive timeline building
             bpy.app.timers.register(
                 functools.partial(
@@ -575,7 +573,8 @@ class VSEIO_addon_preferences(bpy.types.AddonPreferences):
     )
     chunk_size: bpy.props.IntProperty(
         name="Chunk Size",
-        description="Number of items to process per batch (higher = faster but less responsive)",
+        description=("Number of items to process per batch "
+                     "(higher = faster but less responsive)"),
         default=5,
         min=1,
         max=20,

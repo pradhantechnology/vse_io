@@ -1,23 +1,6 @@
-from typing import List, Tuple, Union, Optional
+from typing import List, Tuple
+
 import opentimelineio as otio
-import bpy
-import asyncio
-import re
-from pathlib import Path
-from os.path import expandvars
-from bpy.types import MetaSequence, MovieSequence, SoundSequence
-
-from opentimelineio.schema import (
-    Clip,
-    ExternalReference,
-    Gap,
-    ImageSequenceReference,
-    Stack,
-    Timeline,
-    Track,
-)
-from opentimelineio.opentime import RationalTime, TimeRange
-
 
 from .timeline import build_timeline, build_clip, set_attributes, build_composable
 

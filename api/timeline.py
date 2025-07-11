@@ -1,22 +1,18 @@
-from typing import List, Tuple, Union, Optional
-import opentimelineio as otio
-import bpy
-import asyncio
 import re
-from pathlib import Path
 from os.path import expandvars
-from bpy.types import MetaSequence, MovieSequence, SoundSequence
+from pathlib import Path
+from typing import List, Union
 
+import bpy
+from bpy.types import MetaSequence, MovieSequence, SoundSequence
+import opentimelineio as otio
 from opentimelineio.schema import (
     Clip,
-    ExternalReference,
-    Gap,
     ImageSequenceReference,
     Stack,
     Timeline,
     Track,
 )
-from opentimelineio.opentime import RationalTime, TimeRange
 
 from .extensions import extensions
 
@@ -66,7 +62,7 @@ def build_composable(
 
     Creates the sequences based on composable.range_in_parent().
 
-    :param sequences_stack: Current sequences stack (a.k.a meta) to create given composable into
+    :param sequences_stack: Current sequences stack (meta) to create composable into
     :param composable: Composable to build
     :param ref_dir: Reference directory for resolving relative paths
     :param channel_index: Channel to build composable, defaults to 1
