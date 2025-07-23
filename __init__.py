@@ -242,6 +242,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         """
         scene = bpy.context.scene
         scene_fps = scene.render.fps / scene.render.fps_base
+        channels = scene.sequence_editor.channels
 
         created_sequences_count = 0
         for channel_index in range(1, 32):
@@ -254,7 +255,8 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 continue
 
             # Create new track TODO manage scene.tracks names
-            track = Track(f"Track {channel_index}")
+            track = Track(channels[channel_index].name)
+
             track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
 
             main_stack.append(track)
