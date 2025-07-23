@@ -428,12 +428,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 channel_index=i,
             )
 
-            track_name = track.name or f"Track {i}"
-
-            # Add track
-            scene.tracks.add().name = track_name
             # Rename channels to tracks names
-            channels[i].name = track_name
+            channels[i].name = track.name
 
         return {"FINISHED"}
 
@@ -766,9 +762,6 @@ def register():
     for cls in classes:
         bpy.utils.register_class(cls)
 
-    # Store tracks names
-    bpy.types.Scene.tracks = bpy.props.CollectionProperty(type=VSEIO_Track)
-
     # Export
     bpy.types.TOPBAR_MT_file_export.append(menu_func_export)
 
@@ -784,8 +777,6 @@ def unregister():
 
     for cls in classes:
         bpy.utils.unregister_class(cls)
-
-    del bpy.types.Scene.tracks
 
     # Export
     bpy.types.TOPBAR_MT_file_export.remove(menu_func_export)
