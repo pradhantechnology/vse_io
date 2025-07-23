@@ -707,16 +707,6 @@ def menu_func_import(self, context):
 #         ("bpy.ops.mesh.add_object", "scene_layout/object/types.html"),
 #     )
 #     return url_manual_prefix, url_manual_mapping
-class VSEIO_Track(bpy.types.PropertyGroup):
-    """Store Track data from imported timeline.
-
-    Mostly here to be able to access fulfilled data from imported editing file.
-    Not meant to be handled during editing.
-    """
-
-    name: bpy.props.StringProperty(name="Track Name")
-
-
 class VSEIO_addon_preferences(bpy.types.AddonPreferences):
     """
     During registering each adapter module will append it's own properties in the addon preferences.
@@ -749,7 +739,6 @@ classes = [
     VSEIO_addon_preferences,
     SEQUENCER_OT_export_editing,
     SEQUENCER_OT_import_editing,
-    VSEIO_Track,
 ]
 
 
