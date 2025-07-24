@@ -197,7 +197,8 @@ def build_clip(
         for image in image_files[1:]:
             # Get current image number
             match = re.search(
-                f"(?<={media_reference.name_prefix})(\\d+?)(?={media_reference.name_suffix})",
+                f"(?<={media_reference.name_prefix})"
+                f"(\\d+?)(?={media_reference.name_suffix})",
                 image.name,
             )
             if not match:

@@ -32,13 +32,12 @@ from opentimelineio.schema import (
 )
 
 import bpy
-from bpy.types import Operator, MovieSequence, SoundSequence, MetaSequence
+from bpy.types import MovieSequence, SoundSequence, MetaSequence
+from bpy.props import StringProperty, EnumProperty, BoolProperty, IntProperty
 
 # ImportHelper is a helper class, defines filename and
 # invoke() function which calls the file selector.
 from bpy_extras.io_utils import ExportHelper, ImportHelper
-from bpy.props import StringProperty, EnumProperty, BoolProperty, IntProperty, FloatProperty
-from bpy.types import Operator
 from operator import attrgetter
 
 from .api import (
@@ -235,7 +234,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 # ============== Export ================
 
 
-class SEQUENCER_OT_export_editing(Operator, ExportHelper):
+class SEQUENCER_OT_export_editing(bpy.types.Operator, ExportHelper):
     """Export VSE editing to file using OpenTimelineIO"""
 
     bl_idname = "sequencer.export_editing"
@@ -474,7 +473,7 @@ def menu_func_export(self, context):
 
 
 # ============== Import ================
-class SEQUENCER_OT_import_editing(Operator, ImportHelper):
+class SEQUENCER_OT_import_editing(bpy.types.Operator, ImportHelper):
     """Import editing from file using OpenTimelineIO"""
 
     bl_idname = "sequencer.import_editing"
