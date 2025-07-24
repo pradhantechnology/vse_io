@@ -242,6 +242,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         """
         scene = bpy.context.scene
         scene_fps = scene.render.fps / scene.render.fps_base
+        channels = scene.sequence_editor.channels
 
         created_sequences_count = 0
         for channel_index in range(1, 32):
@@ -254,7 +255,8 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
                 continue
 
             # Create new track TODO manage scene.tracks names
-            track = Track(f"Track {channel_index}")
+            track = Track(channels[channel_index].name)
+
             track.kind = "Audio"  # Audio by default to be changed is any other type is present in the track
 
             main_stack.append(track)
@@ -397,6 +399,7 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
     def execute(self, context):
         scene = context.scene
         sequence_editor = scene.sequence_editor
+        channels = sequence_editor.channels
 
         # Ensure sequence editor
         if not scene.sequence_editor:
@@ -425,8 +428,8 @@ class SEQUENCER_OT_import_editing(Operator, ImportHelper):
                 channel_index=i,
             )
 
-            # Add track
-            scene.tracks.add().name = track.name or f"Track {i}"
+            # Rename channels to tracks names
+            channels[i].name = track.name
 
         return {"FINISHED"}
 
@@ -704,16 +707,6 @@ def menu_func_import(self, context):
 #         ("bpy.ops.mesh.add_object", "scene_layout/object/types.html"),
 #     )
 #     return url_manual_prefix, url_manual_mapping
-class VSEIO_Track(bpy.types.PropertyGroup):
-    """Store Track data from imported timeline.
-
-    Mostly here to be able to access fulfilled data from imported editing file.
-    Not meant to be handled during editing.
-    """
-
-    name: bpy.props.StringProperty(name="Track Name")
-
-
 class VSEIO_addon_preferences(bpy.types.AddonPreferences):
     """
     During registering each adapter module will append it's own properties in the addon preferences.
@@ -746,7 +739,6 @@ classes = [
     VSEIO_addon_preferences,
     SEQUENCER_OT_export_editing,
     SEQUENCER_OT_import_editing,
-    VSEIO_Track,
 ]
 
 
@@ -758,9 +750,6 @@ def register():
     # Register classes
     for cls in classes:
         bpy.utils.register_class(cls)
-
-    # Store tracks names
-    bpy.types.Scene.tracks = bpy.props.CollectionProperty(type=VSEIO_Track)
 
     # Export
     bpy.types.TOPBAR_MT_file_export.append(menu_func_export)
@@ -777,8 +766,6 @@ def unregister():
 
     for cls in classes:
         bpy.utils.unregister_class(cls)
-
-    del bpy.types.Scene.tracks
 
     # Export
     bpy.types.TOPBAR_MT_file_export.remove(menu_func_export)
