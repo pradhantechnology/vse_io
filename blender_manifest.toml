@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "opentimelineio"
-version = "0.2.7"
+version = "0.2.6"
 name = "OpenTimelineIO"
 tagline = "Import and export VSE sequences using OpenTimelineIO"
 maintainer = "Félix David <felixg.david@gmail.com>"
