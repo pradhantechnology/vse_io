@@ -245,7 +245,7 @@ class SEQUENCER_OT_export_editing(Operator, ExportHelper):
         channels = scene.sequence_editor.channels
 
         created_sequences_count = 0
-        for channel_index in range(1, 32):
+        for channel_index in range(1, len(channels)):
             track_sequences = sorted(
                 [s for s in sequences if s.channel == channel_index],
                 key=attrgetter("frame_final_start"),
