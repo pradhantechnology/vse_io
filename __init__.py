@@ -32,7 +32,7 @@ from opentimelineio.schema import (
 )
 
 import bpy
-from bpy.types import MovieSequence, SoundSequence, MetaSequence
+from bpy.types import MovieStrip, SoundStrip, MetaStrip
 from bpy.props import StringProperty, EnumProperty, BoolProperty, IntProperty
 
 # ImportHelper is a helper class, defines filename and
@@ -320,7 +320,7 @@ class SEQUENCER_OT_export_editing(bpy.types.Operator, ExportHelper):
 
     def append_sequences_tree_into_stack(
         self,
-        sequences: List[Union[MetaSequence, MovieSequence, SoundSequence]],
+        sequences: List[Union[MetaStrip, MovieStrip, SoundStrip]],
         main_stack: Stack,
         track_frame_start=0,
     ):

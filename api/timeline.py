@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List, Union
 
 import bpy
-from bpy.types import MetaSequence, MovieSequence, SoundSequence
+from bpy.types import MetaStrip, MovieStrip, SoundStrip
 import opentimelineio as otio
 from opentimelineio.schema import (
     Clip,
@@ -52,12 +52,12 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
 
 
 def build_composable(
-    sequences_stack: List[Union[MetaSequence, MovieSequence, SoundSequence]],
+    sequences_stack: List[Union[MetaStrip, MovieStrip, SoundStrip]],
     composable: Union[Stack, Track],
     ref_dir: Path,
     channel_index=1,
     frame_offset=1,
-) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
+) -> List[Union[MetaStrip, MovieStrip, SoundStrip]]:
     """Build composable (Stack, Track).
 
     Creates the sequences based on composable.range_in_parent().
@@ -145,13 +145,13 @@ def build_composable(
 
 
 def build_clip(
-    sequences_stack: bpy.types.SequencesMeta,
+    sequences_stack: bpy.types.StripsMeta,
     clip: Clip,
     kind: str,
     ref_dir: Path,
     channel_index=1,
     frame_start=1,
-) -> Union[MetaSequence, MovieSequence, SoundSequence]:
+) -> Union[MetaStrip, MovieStrip, SoundStrip]:
     """Create clip into a sequence.
 
     Allows to force sound loading from movie file:
@@ -271,7 +271,7 @@ def build_clip(
 
 def set_attributes(
     element: Union[Stack, Clip],
-    sequence: Union[MetaSequence, MovieSequence, SoundSequence],
+    sequence: Union[MetaStrip, MovieStrip, SoundStrip],
 ):
     """Set attributes from element to sequence.
 
