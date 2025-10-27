@@ -4,7 +4,17 @@ from pathlib import Path
 from typing import List, Union
 
 import bpy
-from bpy.types import MetaStrip, MovieStrip, SoundStrip
+
+if bpy.app.version < (4, 4, 0):
+    from bpy.types import (
+        MovieSequence as MovieStrip,
+        SoundSequence as SoundStrip,
+        MetaSequence as MetaStrip,
+        SequencesMeta as StripsMeta
+    )
+else:
+    from bpy.types import MovieStrip, SoundStrip, MetaStrip, StripsMeta
+
 import opentimelineio as otio
 from opentimelineio.schema import (
     Clip,
