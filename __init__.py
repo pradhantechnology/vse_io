@@ -162,9 +162,10 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
     scene = context.scene
     sequence_editor = scene.sequence_editor
+    seq_ed_strips = get_strips(sequence_editor)
 
     # Initialize on first call
-    if not sequence_editor.strips:
+    if not seq_ed_strips:
         # Ensure sequence editor
         if not scene.sequence_editor:
             scene.sequence_editor_create()
@@ -186,7 +187,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
             return None  # Stop the timer
 
         # Refresh every 85 items
-        if len(sequence_editor.strips) % 85 == 0:
+        if len(seq_ed_strips) % 85 == 0:
             bpy.ops.sequencer.refresh_all()
 
         # Get current track
@@ -218,7 +219,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
         if type(child) is Stack:  # Build Stack
             build_composable(
-                sequence_editor.strips,
+                seq_ed_strips,
                 child,
                 ref_dir,
                 channel_index=current_track_index + 1,
@@ -227,7 +228,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
         elif type(child) is Clip:  # Build Clip
             build_clip(
-                sequence_editor.strips,
+                seq_ed_strips,
                 child,
                 track.kind,
                 ref_dir,
@@ -281,7 +282,7 @@ class SEQUENCER_OT_export_editing(bpy.types.Operator, ExportHelper):
 
         # Build sequences tree
         self.append_sequences_tree_into_stack(
-            sequence_editor.strips,
+            get_strips(sequence_editor),
             timeline.tracks,
             track_frame_start=scene.frame_start,
         )
@@ -381,7 +382,7 @@ class SEQUENCER_OT_export_editing(bpy.types.Operator, ExportHelper):
                 if seq.type == "META":
                     clip = Stack(seq.name)
                     self.append_sequences_tree_into_stack(
-                        seq.strips, clip, track_frame_start=seq.frame_final_start
+                        get_strips(seq), clip, track_frame_start=seq.frame_final_start
                     )
 
                     # Set time
@@ -506,7 +507,7 @@ class SEQUENCER_OT_import_editing(bpy.types.Operator, ImportHelper):
         addon_prefs = context.preferences.addons[__package__].preferences
         
         # Clear existing sequences if any
-        if context.scene.sequence_editor and context.scene.sequence_editor.strips:
+        if context.scene.sequence_editor and get_strips(context.scene.sequence_editor):
             context.scene.sequence_editor_clear()
             context.scene.sequence_editor_create()
         
