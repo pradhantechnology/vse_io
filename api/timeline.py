@@ -158,7 +158,7 @@ def build_composable(
 
 
 def build_clip(
-    sequences_stack: bpy.types.StripsMeta,
+    sequences_stack: StripsMeta,
     clip: Clip,
     kind: str,
     ref_dir: Path,
