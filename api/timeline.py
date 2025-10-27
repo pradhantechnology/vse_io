@@ -26,6 +26,8 @@ from opentimelineio.schema import (
 
 from .extensions import extensions
 
+from .addon_compatibility import get_strips
+
 
 def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     """Synchronous timeline building.
@@ -35,6 +37,7 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     :param ref_dir: Reference directory for resolving relative paths
     """
     sequence_editor = scene.sequence_editor
+    seq_ed_strips = get_strips(sequence_editor)
 
     # Ensure sequence editor
     if not scene.sequence_editor:
@@ -50,7 +53,7 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     # Build tracks
     for i, track in enumerate(timeline.tracks, 1):
         build_composable(
-            sequence_editor.strips,
+            seq_ed_strips,
             track,
             ref_dir,
             frame_offset=scene.frame_start,
@@ -98,7 +101,7 @@ def build_composable(
 
             # Build into VSE
             sequences = build_composable(
-                meta.strips,
+                get_strips(meta),
                 child,
                 ref_dir,
                 frame_offset=frame_start,
