@@ -4,12 +4,16 @@ import opentimelineio as otio
 
 from .timeline import build_timeline, build_clip, set_attributes, build_composable
 
+from .addon_compatibility import get_strips, get_strips_all
+
 
 __all__ = [
     "build_timeline",
     "build_clip",
     "set_attributes",
     "build_composable",
+    "get_strips",
+    "get_strips_all",
 ]
 
 
