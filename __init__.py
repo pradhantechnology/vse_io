@@ -32,7 +32,16 @@ from opentimelineio.schema import (
 )
 
 import bpy
-from bpy.types import MovieStrip, SoundStrip, MetaStrip
+
+if bpy.app.version < (4, 4, 0):
+    from bpy.types import (
+        MovieSequence as MovieStrip,
+        SoundSequence as SoundStrip,
+        MetaSequence as MetaStrip
+    )
+else:
+    from bpy.types import MovieStrip, SoundStrip, MetaStrip
+
 from bpy.props import StringProperty, EnumProperty, BoolProperty, IntProperty
 
 # ImportHelper is a helper class, defines filename and
