@@ -54,6 +54,7 @@ from .api import (
     build_timeline,
     build_clip,
     build_composable,
+    get_strips,
 )
 
 from . import adapters
