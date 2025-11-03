@@ -162,10 +162,10 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
     scene = context.scene
     sequence_editor = scene.sequence_editor
-    seq_ed_strips = get_strips(sequence_editor)
+    strips = get_strips(sequence_editor)
 
     # Initialize on first call
-    if not seq_ed_strips:
+    if not strips:
         # Ensure sequence editor
         if not scene.sequence_editor:
             scene.sequence_editor_create()
@@ -187,7 +187,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
             return None  # Stop the timer
 
         # Refresh every 85 items
-        if len(seq_ed_strips) % 85 == 0:
+        if len(strips) % 85 == 0:
             bpy.ops.sequencer.refresh_all()
 
         # Get current track
@@ -219,7 +219,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
         if type(child) is Stack:  # Build Stack
             build_composable(
-                seq_ed_strips,
+                strips,
                 child,
                 ref_dir,
                 channel_index=current_track_index + 1,
@@ -228,7 +228,7 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
         elif type(child) is Clip:  # Build Clip
             build_clip(
-                seq_ed_strips,
+                strips,
                 child,
                 track.kind,
                 ref_dir,

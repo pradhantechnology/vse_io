@@ -37,7 +37,7 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     :param ref_dir: Reference directory for resolving relative paths
     """
     sequence_editor = scene.sequence_editor
-    seq_ed_strips = get_strips(sequence_editor)
+    strips = get_strips(sequence_editor)
 
     # Ensure sequence editor
     if not scene.sequence_editor:
@@ -53,7 +53,7 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     # Build tracks
     for i, track in enumerate(timeline.tracks, 1):
         build_composable(
-            seq_ed_strips,
+            strips,
             track,
             ref_dir,
             frame_offset=scene.frame_start,
