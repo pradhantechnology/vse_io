@@ -33,9 +33,9 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
 
     # Set scene frame start and end
     scene.frame_start = (
-        0 if timeline.global_start_time is None else timeline.global_start_time
+        0 if timeline.global_start_time is None else otio.opentime.to_frames(timeline.global_start_time)
     )
-    scene.frame_end = otio.opentime.to_frames(timeline.duration()) - 1
+    scene.frame_end = otio.opentime.to_frames(timeline.duration()) + scene.frame_start - 1
 
     # Build tracks
     for i, track in enumerate(timeline.tracks, 1):
