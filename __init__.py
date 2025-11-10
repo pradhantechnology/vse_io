@@ -162,9 +162,9 @@ def build_progressive_timeline(context, timeline, ref_dir, chunks_per_batch=5):
 
         # Set scene frame start and end
         scene.frame_start = (
-            0 if timeline.global_start_time is None else timeline.global_start_time
+            0 if timeline.global_start_time is None else otio.opentime.to_frames(timeline.global_start_time)
         )
-        scene.frame_end = otio.opentime.to_frames(timeline.duration()) - 1
+        scene.frame_end = otio.opentime.to_frames(timeline.duration()) + scene.frame_start - 1
 
     # Process chunks_per_batch items
     for _ in range(chunks_per_batch):
