@@ -4,7 +4,17 @@ from pathlib import Path
 from typing import List, Union
 
 import bpy
-from bpy.types import MetaSequence, MovieSequence, SoundSequence
+
+if bpy.app.version < (4, 4, 0):
+    from bpy.types import (
+        MovieSequence as MovieStrip,
+        SoundSequence as SoundStrip,
+        MetaSequence as MetaStrip,
+        SequencesMeta as StripsMeta
+    )
+else:
+    from bpy.types import MovieStrip, SoundStrip, MetaStrip, StripsMeta
+
 import opentimelineio as otio
 from opentimelineio.schema import (
     Clip,
@@ -16,6 +26,8 @@ from opentimelineio.schema import (
 
 from .extensions import extensions
 
+from .addon_compatibility import get_strips
+
 
 def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     """Synchronous timeline building.
@@ -25,6 +37,7 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     :param ref_dir: Reference directory for resolving relative paths
     """
     sequence_editor = scene.sequence_editor
+    strips = get_strips(sequence_editor)
 
     # Ensure sequence editor
     if not scene.sequence_editor:
@@ -40,7 +53,7 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
     # Build tracks
     for i, track in enumerate(timeline.tracks, 1):
         build_composable(
-            sequence_editor.sequences,
+            strips,
             track,
             ref_dir,
             frame_offset=scene.frame_start,
@@ -52,12 +65,12 @@ def build_timeline(scene: bpy.types.Scene, timeline: Timeline, ref_dir: Path):
 
 
 def build_composable(
-    sequences_stack: List[Union[MetaSequence, MovieSequence, SoundSequence]],
+    sequences_stack: List[Union[MetaStrip, MovieStrip, SoundStrip]],
     composable: Union[Stack, Track],
     ref_dir: Path,
     channel_index=1,
     frame_offset=1,
-) -> List[Union[MetaSequence, MovieSequence, SoundSequence]]:
+) -> List[Union[MetaStrip, MovieStrip, SoundStrip]]:
     """Build composable (Stack, Track).
 
     Creates the sequences based on composable.range_in_parent().
@@ -88,7 +101,7 @@ def build_composable(
 
             # Build into VSE
             sequences = build_composable(
-                meta.sequences,
+                get_strips(meta),
                 child,
                 ref_dir,
                 frame_offset=frame_start,
@@ -145,13 +158,13 @@ def build_composable(
 
 
 def build_clip(
-    sequences_stack: bpy.types.SequencesMeta,
+    sequences_stack: StripsMeta,
     clip: Clip,
     kind: str,
     ref_dir: Path,
     channel_index=1,
     frame_start=1,
-) -> Union[MetaSequence, MovieSequence, SoundSequence]:
+) -> Union[MetaStrip, MovieStrip, SoundStrip]:
     """Create clip into a sequence.
 
     Allows to force sound loading from movie file:
@@ -271,7 +284,7 @@ def build_clip(
 
 def set_attributes(
     element: Union[Stack, Clip],
-    sequence: Union[MetaSequence, MovieSequence, SoundSequence],
+    sequence: Union[MetaStrip, MovieStrip, SoundStrip],
 ):
     """Set attributes from element to sequence.
 
